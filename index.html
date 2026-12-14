@@ -623,7 +623,7 @@
         <circle cx="15" cy="14.3" r="2.7" fill="#fff"/>
       </svg>
     </div>
-    <span>ללמוד תווים</span>
+    <span>שירים</span>
   </div>
 </div>
 
@@ -980,7 +980,7 @@ window.initTouchControls = function(){
   /* הכרית הכתומה: משחק הזיכרון. נשאר טעון כדי לא לאבד התקדמות */
   /* הכרית הטורקיז פותחת את המסע עצמו, שכבר נעול אחרי דו ורה.
      התפריט הישן ב-taste/ לא נטען יותר. */
-  var GAME='memory/', TASTE='https://hanibarsol.github.io/sol-journey/?from=piano';
+  var GAME='memory/', SONGS='songs/';
   var padGame=document.querySelector('.pad-wrap.p2'),
       padTaste=document.querySelector('.pad-wrap.p3');
   function openGame(e){
@@ -996,18 +996,19 @@ window.initTouchControls = function(){
     padGame.addEventListener(ev,openGame,{passive:false});
   });
 
-  /* הכרית הטורקיז: טעימה מהמסע של סול */
-  function openTaste(e){
+  /* הכרית הטורקיז: שלושת השירים. היא הייתה טעימה מהמסע, והמסע עבר
+     לפסנתר משלו ב-15.12.2026 */
+  function openSongs(e){
     e.preventDefault(); e.stopPropagation();
-    kind='taste';
-    frame.title='המסע של סול';
-    if(frame.src.indexOf(TASTE)<0) frame.src=TASTE;
+    kind='songs';
+    frame.title='השירים של סול';
+    if(frame.src.indexOf(SONGS)<0) frame.src=SONGS;
     box.classList.add('open');
     document.body.classList.add('overlay');
     hideTip();
   }
   if(padTaste) ['touchstart','mousedown'].forEach(function(ev){
-    padTaste.addEventListener(ev,openTaste,{passive:false});
+    padTaste.addEventListener(ev,openSongs,{passive:false});
   });
 })();
 </script>

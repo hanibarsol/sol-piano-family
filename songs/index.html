@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>השירים של סול</title>
+<style>
+  :root{
+    --purple:#43225A; --orange:#F2A412; --blue:#3B6BB2; --turq:#189E8A; --red:#CC3717;
+    --ink:#fff; --dim:#CFC6E6;
+    --c-do:#ff6b6b; --c-re:#ffa35c; --c-mi:#e8c54a;
+    --c-fa:#5ec46a; --c-sol:#4aa8e0; --c-la:#8f7ae6; --c-si:#b06ad6;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:#140820; color:var(--ink); overflow:hidden;
+    font-family:system-ui,"Segoe UI",Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    display:flex; flex-direction:column;
+    touch-action:manipulation;
+  }
+
+  /* ---------- מסך בחירת שיר ---------- */
+  #pick{
+    position:absolute; inset:0; z-index:40; overflow-y:auto;
+    background:linear-gradient(180deg,#2a1f4d 0%,#140820 70%);
+    padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px))
+            max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+    display:flex; flex-direction:column; gap:clamp(8px,2.6dvh,16px);
+  }
+  #pick.gone{display:none}
+  #pick h1{
+    margin:0; text-align:center; font-weight:900;
+    font-size:clamp(17px,5.2dvh,26px);
+  }
+  #pick .lead{ margin:0; text-align:center; color:var(--dim); font-size:clamp(12px,3.2dvh,15px) }
+  .cards{ display:flex; gap:clamp(8px,2.4dvh,14px); justify-content:center; flex-wrap:wrap }
+  .card{
+    flex:1 1 180px; max-width:260px; min-width:150px;
+    background:linear-gradient(180deg,#36285f,#241a44);
+    border:2px solid #4b3a85; border-radius:18px;
+    padding:clamp(9px,2.4dvh,15px);
+    display:flex; flex-direction:column; gap:7px; align-items:center;
+    cursor:pointer; color:inherit; font:inherit; text-align:center;
+  }
+  .card:active{ transform:translateY(2px) }
+  .card:focus-visible{ outline:3px solid var(--orange); outline-offset:3px }
+  .card .lvl{
+    font-size:clamp(10px,2.6dvh,12px); font-weight:800; letter-spacing:.05em;
+    color:#3a2a05; background:linear-gradient(180deg,#FFD98A,var(--orange));
+    border-radius:999px; padding:3px 11px;
+  }
+  .card .nm{ font-size:clamp(14px,3.8dvh,19px); font-weight:900; line-height:1.25 }
+  .card .who{ display:flex; gap:3px; justify-content:center; flex-wrap:wrap }
+  .card .who img{ width:clamp(20px,5.4dvh,30px); height:clamp(20px,5.4dvh,30px); border-radius:50% }
+  .card .hint{ font-size:clamp(10px,2.6dvh,12.5px); color:var(--dim); line-height:1.45 }
+
+  /* ---------- רצועה עליונה בתוך שיר ---------- */
+  #bar{
+    flex:0 0 auto; display:flex; align-items:center; gap:8px;
+    padding:5px max(10px,env(safe-area-inset-right,0px)) 5px max(10px,env(safe-area-inset-left,0px));
+    background:linear-gradient(180deg,#34343a,#1b1b20);
+    border-bottom:2px solid #000;
+  }
+  #bar b{ color:#EDEDF2; font-size:clamp(11px,2.9dvh,15px); font-weight:800 }
+  .btn{
+    font:inherit; font-weight:800; color:#EDEDF2; cursor:pointer;
+    background:#2c2c33; border:1.5px solid #4a4a55; border-radius:999px;
+    padding:4px clamp(8px,2.2dvh,13px); font-size:clamp(10px,2.6dvh,13px);
+  }
+  .btn:active{ transform:translateY(1px) }
+  .btn.on{ background:linear-gradient(180deg,#FFD98A,var(--orange)); color:#3a2a05; border-color:#B07C06 }
+  .btn:focus-visible{ outline:3px solid var(--orange); outline-offset:2px }
+  #spacer{ flex:1 1 auto }
+  #count{ color:var(--dim); font-size:clamp(10px,2.6dvh,13px); font-variant-numeric:tabular-nums }
+
+  /* ---------- אזור ההנחיה ---------- */
+  #lane{
+    flex:0 0 auto; position:relative; overflow:hidden;
+    height:34dvh; height:34vh;
+    background:radial-gradient(120% 140% at 50% 0%,#2a1f4d 0%,#160c26 75%);
+    direction:ltr;
+  }
+  @supports (height:1dvh){ #lane{ height:34dvh } }
+
+  /* החמשה */
+  #staffScroll{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden }
+  #staffInner{ position:relative; height:100%; min-width:100% }
+  .sline{ position:absolute; left:0; right:0; height:2px; background:#6a5a9a; opacity:.85 }
+  .ledger{ position:absolute; height:2px; background:#6a5a9a; opacity:.85 }
+  .snote{
+    position:absolute; transform:translate(-50%,-50%);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .snote img{ width:100%; height:100%; display:block; border-radius:50%;
+    filter:drop-shadow(0 2px 5px rgba(0,0,0,.55)) }
+  .snote .ring{
+    position:absolute; inset:-9%; border-radius:50%;
+    border:3px solid transparent; box-sizing:border-box;
+  }
+  .snote.now .ring{ border-color:var(--orange); animation:pulse 1.1s ease-in-out infinite }
+  .snote.done{ opacity:.42 }
+  .snote.done .ring{ border-color:#6ad38a }
+  @keyframes pulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.11)} }
+  .snote .water{ position:absolute; left:0; right:0; bottom:0; border-radius:0 0 999px 999px;
+    background:rgba(90,200,255,.55); pointer-events:none }
+
+  /* הנפילה */
+  #fallWrap{ position:absolute; inset:0; display:none }
+  #fallWrap.on{ display:block }
+  #hitline{ position:absolute; left:0; right:0; bottom:13%; height:4px;
+    background:linear-gradient(90deg,rgba(106,211,138,0),#6ad38a,rgba(106,211,138,0)); }
+  .fnote{ position:absolute; transform:translate(-50%,-50%); }
+  .fnote img{ width:100%; height:100%; display:block; border-radius:50%;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)) }
+  .fnote.hit img{ outline:3px solid #6ad38a; outline-offset:1px }
+  .fnote.miss img{ opacity:.35 }
+
+  #tip{
+    position:absolute; left:50%; top:8%; transform:translateX(-50%);
+    background:rgba(13,9,30,.82); border:1.5px solid #4b3a85; border-radius:999px;
+    padding:4px 13px; font-size:clamp(10px,2.6dvh,13px); color:var(--dim);
+    white-space:nowrap; pointer-events:none; transition:opacity .4s ease;
+  }
+  #tip.gone{ opacity:0 }
+
+  /* ---------- הפסנתר ---------- */
+  #pianoWrap{ flex:1 1 auto; overflow-x:auto; overflow-y:hidden; background:#000; display:flex }
+  .piano{ display:flex; position:relative; direction:ltr; height:100%; width:100%; min-width:100% }
+  .key{ position:relative; border:1px solid #000; box-sizing:border-box;
+    display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
+  .white-key{ flex:1 0 auto; width:7.14%; height:100%; background:#fff; z-index:1;
+    border-radius:0 0 10px 10px; }
+  .black-key{ width:4.5%; height:50%; background:#333; z-index:2;
+    margin-left:-2.25%; margin-right:-2.25%; border-radius:0 0 6px 6px; }
+  .key.active{ background:#ffeb3b !important }
+  .key .fill{ position:absolute; left:0; right:0; bottom:0; height:0;
+    background:linear-gradient(180deg,rgba(90,200,255,.30),rgba(90,200,255,.62));
+    pointer-events:none; z-index:0; border-radius:0 0 9px 9px; transition:height .3s ease; }
+  .character-img{ width:90%; height:auto; max-height:58%; object-fit:contain;
+    pointer-events:none; position:relative; z-index:1;
+    margin-bottom:clamp(4px,2.2dvh,16px); }
+  .key.good{ animation:goodflash .5s ease }
+  @keyframes goodflash{ 0%{box-shadow:inset 0 0 0 0 rgba(106,211,138,0)}
+    35%{box-shadow:inset 0 0 0 5px rgba(106,211,138,.9)}
+    100%{box-shadow:inset 0 0 0 0 rgba(106,211,138,0)} }
+
+  /* ---------- סיום ---------- */
+  #done{
+    position:absolute; inset:0; z-index:60; display:none;
+    background:rgba(13,9,30,.9); align-items:center; justify-content:center;
+    padding:16px; text-align:center;
+  }
+  #done.on{ display:flex }
+  #done .in{ display:flex; flex-direction:column; gap:clamp(7px,2.4dvh,14px); align-items:center; max-width:420px }
+  #done h2{ margin:0; font-size:clamp(18px,5dvh,26px); font-weight:900 }
+  #done p{ margin:0; color:var(--dim); font-size:clamp(12px,3.2dvh,15px); line-height:1.6 }
+  .go{
+    font:inherit; font-weight:900; cursor:pointer; color:#3a2a05;
+    background:linear-gradient(180deg,#FFD98A,var(--orange));
+    border:none; border-radius:14px; padding:10px clamp(14px,3.4dvh,22px);
+    font-size:clamp(13px,3.4dvh,17px); box-shadow:0 3px 0 0 #B07C06;
+  }
+  .go:active{ transform:translateY(2px); box-shadow:0 1px 0 0 #B07C06 }
+  .ghost{ background:none; border:1.5px solid #4b3a85; color:var(--dim); box-shadow:none }
+
+  @media (prefers-reduced-motion: reduce){
+    .snote.now .ring{ animation:none } .key.good{ animation:none }
+  }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <button class="btn" id="toPick" type="button">כל השירים</button>
+  <b id="title">השירים של סול</b>
+  <span id="spacer"></span>
+  <span id="count"></span>
+  <button class="btn on" id="mSolo" type="button">לבד</button>
+  <button class="btn" id="mFall" type="button">נפילה</button>
+</div>
+
+<div id="lane">
+  <div id="staffScroll"><div id="staffInner"></div></div>
+  <div id="fallWrap"><div id="hitline"></div></div>
+  <div id="tip"></div>
+</div>
+
+<div id="pianoWrap"><div class="piano" id="piano"></div></div>
+
+<div id="done">
+  <div class="in">
+    <h2 id="doneH">כל הכבוד</h2>
+    <p id="doneP"></p>
+    <button class="go" id="again" type="button">עוד פעם</button>
+    <button class="go ghost" id="others" type="button">שיר אחר</button>
+  </div>
+</div>
+
+<div id="pick">
+  <h1>בואו לנגן שיר</h1>
+  <p class="lead">בחרו שיר. אפשר להתקדם בקצב שלכם, או לנגן עם התווים שנופלים.</p>
+  <div class="cards" id="cards"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  var PIANO = "https://hanibarsol.github.io/sol-virtualpiano/";
+  /* הפנים הן ראשי הדמויות שכבר חתוכים במוקאפ. סי היא דלת ואין לה פנים,
+     ולכן בשיר שמשתמש בה מוצגת תמונת הדלת המלאה מהפסנתר. */
+  var FACE = {
+    do:"../faces/do-v2.png", re:"../faces/re-v2.png", mi:"../faces/mi-v2.png",
+    fa:"../faces/fa-v2.png", sol:"../faces/sol-v2.png", la:"../faces/la-v2.png",
+    si: PIANO + "%D7%A1%D7%99.png"
+  };
+  var LETTER = { do:"C", re:"D", mi:"E", fa:"F", sol:"G", la:"A", si:"B" };
+  var HEB    = { do:"דו", re:"רה", mi:"מי", fa:"פה", sol:"סול", la:"לה", si:"סי" };
+  /* צעדים מעל דו, בשביל הגובה על החמשה */
+  var STEP   = { do:0, re:1, mi:2, fa:3, sol:4, la:5, si:6 };
+
+  /* ---------------- השירים ----------------
+     יונתן הקטן הוא בדיוק העיבוד שבשיעור של חני, כולל ההחזקות שהיא
+     סימנה באוזן. אין להחליף אותן בחישוב. */
+  var YON = ["sol","mi","mi","fa","re","re","do","re","mi","fa","sol","sol","sol",
+             "sol","mi","mi","fa","re","re","do","mi","sol","sol","do",
+             "re","re","re","re","re","mi","fa","mi","mi","mi","mi","mi","fa","sol","sol",
+             "mi","mi","fa","re","re","do","mi","sol","sol","do"];
+  var YON_HOLD = [3,6,13,16,19,24,31,38,41,44,49];
+
+  var TWI = ["do","do","sol","sol","la","la","sol",
+             "fa","fa","mi","mi","re","re","do",
+             "sol","sol","fa","fa","mi","mi","re",
+             "sol","sol","fa","fa","mi","mi","re",
+             "do","do","sol","sol","la","la","sol",
+             "fa","fa","mi","mi","re","re","do"];
+  var TWI_HOLD = [7,14,21,28,35,42];
+
+  function build(syll, holds, octave){
+    return syll.map(function(s, i){
+      return { syl:s, note:LETTER[s] + octave, hold:holds.indexOf(i+1) >= 0 };
+    });
+  }
+
+  var SONGS = [
+    { id:"yonatan", name:"יונתן הקטן", lvl:"שלב 1",
+      hint:"חמישה תווים ברצף, מדו עד סול, בלי שום קפיצה",
+      notes: build(YON, YON_HOLD, 4) },
+    { id:"twinkle", name:"נצנץ כוכב קטן", lvl:"שלב 2",
+      hint:"שישה תווים, עם קפיצה מדו לסול בהתחלה",
+      notes: build(TWI, TWI_HOLD, 4) }
+  ];
+
+  /* ---------------- פסנתר ---------------- */
+  var sampler = new Tone.Sampler({
+    urls:{
+      "C3":"c3.mp3","C#3":"cd3.mp3","D3":"d3.mp3","D#3":"dd3.mp3","E3":"e3.mp3",
+      "F3":"f3.mp3","F#3":"fd3.mp3","G3":"g3.mp3","G#3":"gd3.mp3","A3":"a3.mp3","A#3":"ad3.mp3","B3":"b3.mp3",
+      "C4":"c4.mp3","C#4":"cd4.mp3","D4":"d4.mp3","D#4":"dd4.mp3","E4":"e4.mp3",
+      "F4":"f4.mp3","F#4":"fd4.mp3","G4":"g4.mp3","G#4":"gd4.mp3","A4":"a4.mp3","A#4":"ad4.mp3","B4":"b4.mp3"
+    },
+    baseUrl: PIANO + "sound3/",
+    release: 1
+  }).toDestination();
+  sampler.polyphony = 12;
+
+  var NOTES12 = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  var WHITE_SYL = ["do","re","mi","fa","sol","la","si"];
+  var pianoEl = document.getElementById("piano");
+  var keyByNote = {}, fillByNote = {};
+  var held = {};
+
+  [3,4].forEach(function(oct){
+    var w = 0;
+    NOTES12.forEach(function(n){
+      var black = n.indexOf("#") >= 0;
+      var full = n + oct;
+      var k = document.createElement("div");
+      k.className = "key " + (black ? "black-key" : "white-key");
+      k.dataset.note = full;
+      var fill = document.createElement("div");
+      fill.className = "fill";
+      k.appendChild(fill);
+      fillByNote[full] = fill;
+      if (!black){
+        var img = document.createElement("img");
+        img.className = "character-img";
+        img.alt = "";
+        img.draggable = false;
+        img.src = PIANO + encodeURIComponent(HEB[WHITE_SYL[w]]) + ".png";
+        k.appendChild(img);
+        w++;
+      }
+      keyByNote[full] = k;
+      pianoEl.appendChild(k);
+
+      function down(e){
+        if (e && e.cancelable) e.preventDefault();
+        if (held[full]) return;
+        held[full] = 1;
+        k.classList.add("active");
+        try{ sampler.triggerAttack(full); }catch(err){}
+        press(full, k);
+      }
+      function up(e){
+        if (e && e.cancelable) e.preventDefault();
+        if (!held[full]) return;
+        held[full] = 0;
+        k.classList.remove("active");
+        try{ sampler.triggerRelease(full); }catch(err){}
+        release(full);
+      }
+      k.addEventListener("touchstart", down, {passive:false});
+      k.addEventListener("touchend", up, {passive:false});
+      k.addEventListener("touchcancel", up, {passive:false});
+      k.addEventListener("pointerdown", function(e){ if (e.pointerType === "touch") return; down(e); });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(t){
+        k.addEventListener(t, function(e){ if (e.pointerType === "touch") return; up(e); });
+      });
+    });
+  });
+
+  /* ---------------- מצב ---------------- */
+  var song = null, idx = 0, mode = "solo";
+  var correctBy = {}, totalBy = {};
+  var holdT0 = 0, holdIdx = -1, holdRaf = 0;
+  var HOLD_MS = 1100, HOLD_OK = 0.9;
+
+  var lane = document.getElementById("lane");
+  var staffScroll = document.getElementById("staffScroll");
+  var staffInner = document.getElementById("staffInner");
+  var fallWrap = document.getElementById("fallWrap");
+  var tip = document.getElementById("tip");
+  var titleEl = document.getElementById("title");
+  var countEl = document.getElementById("count");
+  var pick = document.getElementById("pick");
+  var doneBox = document.getElementById("done");
+  var noteEls = [];
+
+  function faceImg(syl){
+    var im = document.createElement("img");
+    im.alt = HEB[syl]; im.draggable = false; im.src = FACE[syl];
+    return im;
+  }
+
+  /* ---------------- החמשה ---------------- */
+  function drawStaff(){
+    staffInner.innerHTML = "";
+    noteEls = [];
+    var H = lane.clientHeight || 160;
+    /* חמישה קווים בחצי התחתון, כדי שדו שמתחת לחמשה עדיין ייכנס */
+    var gap = Math.max(11, Math.min(26, H * 0.115));
+    var bottomLine = H * 0.70;              /* הקו התחתון, מי */
+    for (var i = 0; i < 5; i++){
+      var ln = document.createElement("div");
+      ln.className = "sline";
+      ln.style.top = (bottomLine - i * gap) + "px";
+      staffInner.appendChild(ln);
+    }
+    var d = Math.round(gap * 1.75);
+    var spacing = Math.round(d * 1.3);
+    staffInner.style.width = (song.notes.length * spacing + spacing * 1.2) + "px";
+
+    song.notes.forEach(function(n, i){
+      var y = bottomLine - (STEP[n.syl] - STEP.mi) * (gap / 2);
+      var x = spacing * 0.75 + i * spacing;
+      if (n.syl === "do"){
+        var lg = document.createElement("div");
+        lg.className = "ledger";
+        lg.style.top = y + "px";
+        lg.style.left = (x - d * 0.42) + "px";
+        lg.style.width = (d * 0.84) + "px";
+        staffInner.appendChild(lg);
+      }
+      var el = document.createElement("div");
+      el.className = "snote";
+      el.style.left = x + "px"; el.style.top = y + "px";
+      el.style.width = d + "px"; el.style.height = d + "px";
+      el.appendChild(faceImg(n.syl));
+      var ring = document.createElement("div"); ring.className = "ring";
+      el.appendChild(ring);
+      if (n.hold){
+        var w = document.createElement("div");
+        w.className = "water";
+        el.appendChild(w);
+      }
+      staffInner.appendChild(el);
+      noteEls.push(el);
+    });
+    markStaff();
+  }
+
+  function markStaff(){
+    noteEls.forEach(function(el, i){
+      el.classList.toggle("done", i < idx);
+      el.classList.toggle("now", i === idx && mode === "solo");
+    });
+    var cur = noteEls[idx];
+    if (cur && mode === "solo"){
+      var want = cur.offsetLeft - staffScroll.clientWidth * 0.45;
+      staffScroll.scrollTo({ left: Math.max(0, want), behavior:"smooth" });
+    }
+  }
+
+  /* ---------------- נפילה ---------------- */
+  var BEAT = 1150, LEAD = 2;            /* אלפיות לפעמה, וכמה פעמות של ירידה */
+  var fallNotes = [], fallT0 = 0, fallRaf = 0, playing = false;
+
+  function songPlan(){
+    var t = 0, out = [];
+    song.notes.forEach(function(n, i){
+      out.push({ i:i, at:t, syl:n.syl, note:n.note, hold:n.hold, el:null, state:0 });
+      t += n.hold ? BEAT * 2 : BEAT;
+    });
+    return out;
+  }
+
+  function startFall(){
+    stopFall();
+    fallNotes = songPlan();
+    fallWrap.querySelectorAll(".fnote").forEach(function(e){ e.remove(); });
+    var H = lane.clientHeight || 160;
+    var d = Math.max(26, Math.min(56, H * 0.3));
+    fallNotes.forEach(function(f){
+      var el = document.createElement("div");
+      el.className = "fnote";
+      el.style.width = d + "px"; el.style.height = d + "px";
+      el.appendChild(faceImg(f.syl));
+      fallWrap.appendChild(el);
+      f.el = el;
+    });
+    playing = true;
+    fallT0 = performance.now();
+    scheduleSound();
+    fallRaf = requestAnimationFrame(stepFall);
+  }
+
+  function stopFall(){
+    playing = false;
+    if (fallRaf) cancelAnimationFrame(fallRaf);
+    fallRaf = 0;
+    clearTimeout(window.__endT);
+    (window.__sndT || []).forEach(clearTimeout);
+    window.__sndT = [];
+  }
+
+  function scheduleSound(){
+    window.__sndT = [];
+    fallNotes.forEach(function(f){
+      window.__sndT.push(setTimeout(function(){
+        if (!playing) return;
+        try{
+          sampler.triggerAttackRelease(f.note, (f.hold ? BEAT * 2 : BEAT) / 1000 * 0.86);
+        }catch(err){}
+      }, f.at + LEAD * BEAT));
+    });
+    window.__endT = setTimeout(function(){
+      if (playing) finish();
+    }, (fallNotes.length ? fallNotes[fallNotes.length - 1].at : 0) + LEAD * BEAT + BEAT * 2.4);
+  }
+
+  function keyCentre(note){
+    var k = keyByNote[note];
+    if (!k) return lane.clientWidth / 2;
+    var kr = k.getBoundingClientRect(), lr = lane.getBoundingClientRect();
+    return kr.left + kr.width / 2 - lr.left;
+  }
+
+  function stepFall(now){
+    if (!playing) return;
+    var H = lane.clientHeight || 160;
+    var hit = H * 0.87;
+    var t = now - fallT0;
+    fallNotes.forEach(function(f){
+      var due = f.at + LEAD * BEAT;
+      var u = (t - (due - LEAD * BEAT)) / (LEAD * BEAT);
+      if (u < -0.12){ f.el.style.opacity = "0"; return; }
+      f.el.style.opacity = "1";
+      var y = -20 + (hit + 20) * Math.max(0, Math.min(1.35, u));
+      f.el.style.left = keyCentre(f.note) + "px";
+      f.el.style.top = y + "px";
+      if (f.state === 0 && t > due + 420){
+        f.state = -1;
+        f.el.classList.add("miss");
+      }
+      if (u > 1.3) f.el.style.opacity = "0";
+    });
+    fallRaf = requestAnimationFrame(stepFall);
+  }
+
+  /* ---------------- לחיצות ---------------- */
+  function press(note, k){
+    if (!song) return;
+    if (mode === "solo"){
+      var n = song.notes[idx];
+      if (!n || note !== n.note) return;
+      if (n.hold) beginHold(idx, k);
+      else complete(idx, k);
+      return;
+    }
+    if (!playing) return;
+    var t = performance.now() - fallT0;
+    var best = -1, bestD = 1e9;
+    fallNotes.forEach(function(f){
+      if (f.state !== 0 || f.note !== note) return;
+      var d = Math.abs(t - (f.at + LEAD * BEAT));
+      if (d < bestD){ bestD = d; best = f.i; }
+    });
+    if (best >= 0 && bestD <= 420){
+      var f2 = fallNotes[best];
+      f2.state = 1;
+      f2.el.classList.add("hit");
+      good(note, k);
+      idx = Math.max(idx, best + 1);
+      countEl.textContent = scoreText();
+    }
+  }
+
+  function release(note){
+    if (mode === "solo" && holdIdx >= 0 && song.notes[holdIdx].note === note) endHold(false);
+  }
+
+  function beginHold(i, k){
+    holdIdx = i; holdT0 = performance.now();
+    var el = noteEls[i], water = el && el.querySelector(".water");
+    function tick(){
+      if (holdIdx !== i) return;
+      var u = Math.min(1, (performance.now() - holdT0) / HOLD_MS);
+      if (water) water.style.height = (u * 100) + "%";
+      if (u >= HOLD_OK){ endHold(true, k); return; }
+      holdRaf = requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  function endHold(ok, k){
+    var i = holdIdx;
+    holdIdx = -1;
+    if (holdRaf) cancelAnimationFrame(holdRaf);
+    holdRaf = 0;
+    if (i < 0) return;
+    var water = noteEls[i] && noteEls[i].querySelector(".water");
+    if (ok) complete(i, k || keyByNote[song.notes[i].note]);
+    else if (water) water.style.height = "0%";
+  }
+
+  function complete(i, k){
+    good(song.notes[i].note, k);
+    idx = i + 1;
+    markStaff();
+    countEl.textContent = scoreText();
+    if (idx >= song.notes.length) finish();
+  }
+
+  function good(note, k){
+    correctBy[note] = (correctBy[note] || 0) + 1;
+    var fill = fillByNote[note], total = totalBy[note];
+    if (fill && total){
+      var pct = Math.min(1, correctBy[note] / total);
+      fill.style.height = (pct * 100) + "%";
+    }
+    if (k){
+      k.classList.remove("good");
+      void k.offsetWidth;
+      k.classList.add("good");
+    }
+  }
+
+  function scoreText(){
+    return Math.min(idx, song.notes.length) + " / " + song.notes.length;
+  }
+
+  /* ---------------- סיום ---------------- */
+  function finish(){
+    stopFall();
+    var hitCount = 0;
+    Object.keys(correctBy).forEach(function(n){ hitCount += correctBy[n]; });
+    document.getElementById("doneH").textContent = "ניגנתם את " + song.name;
+    document.getElementById("doneP").textContent =
+      hitCount + " תווים נכונים. ראו כמה כל קליד התמלא, זה מראה איזה תו הלך הכי טוב.";
+    doneBox.classList.add("on");
+  }
+
+  /* ---------------- מעבר בין מסכים ---------------- */
+  function openSong(s){
+    song = s; idx = 0;
+    correctBy = {}; totalBy = {};
+    song.notes.forEach(function(n){ totalBy[n.note] = (totalBy[n.note] || 0) + 1; });
+    Object.keys(fillByNote).forEach(function(n){ fillByNote[n].style.height = "0"; });
+    titleEl.textContent = s.name;
+    countEl.textContent = scoreText();
+    doneBox.classList.remove("on");
+    pick.classList.add("gone");
+    setMode(mode);
+    try{ Tone.start(); }catch(e){}
+  }
+
+  function setMode(m){
+    stopFall();
+    mode = m;
+    document.getElementById("mSolo").classList.toggle("on", m === "solo");
+    document.getElementById("mFall").classList.toggle("on", m === "fall");
+    fallWrap.classList.toggle("on", m === "fall");
+    staffScroll.style.display = (m === "solo") ? "" : "none";
+    if (!song) return;
+    idx = 0;
+    correctBy = {};
+    Object.keys(fillByNote).forEach(function(n){ fillByNote[n].style.height = "0"; });
+    countEl.textContent = scoreText();
+    tip.classList.remove("gone");
+    if (m === "solo"){
+      drawStaff();
+      tip.textContent = "געו בקליד של הדמות המסומנת";
+    } else {
+      tip.textContent = "געו בקליד כשהדמות מגיעה לקו";
+      startFall();
+    }
+    setTimeout(function(){ tip.classList.add("gone"); }, 3600);
+  }
+
+  function showPick(){
+    stopFall();
+    song = null;
+    doneBox.classList.remove("on");
+    pick.classList.remove("gone");
+    titleEl.textContent = "השירים של סול";
+    countEl.textContent = "";
+  }
+
+  var cards = document.getElementById("cards");
+  SONGS.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "card";
+    var seen = [];
+    s.notes.forEach(function(n){ if (seen.indexOf(n.syl) < 0) seen.push(n.syl); });
+    var who = seen.map(function(x){
+      return '<img src="' + FACE[x] + '" alt="' + HEB[x] + '">';
+    }).join("");
+    b.innerHTML = '<span class="lvl">' + s.lvl + '</span>' +
+                  '<span class="nm">' + s.name + '</span>' +
+                  '<span class="who">' + who + '</span>' +
+                  '<span class="hint">' + s.hint + '</span>';
+    b.addEventListener("click", function(){ openSong(s); });
+    cards.appendChild(b);
+  });
+
+  document.getElementById("mSolo").addEventListener("click", function(){ if (song) setMode("solo"); });
+  document.getElementById("mFall").addEventListener("click", function(){ if (song) setMode("fall"); });
+  document.getElementById("toPick").addEventListener("click", showPick);
+  document.getElementById("others").addEventListener("click", showPick);
+  document.getElementById("again").addEventListener("click", function(){ setMode(mode); doneBox.classList.remove("on"); });
+
+  window.addEventListener("resize", function(){
+    if (song && mode === "solo") drawStaff();
+  });
+
+  /* הקשה ראשונה פותחת את השמע, כמו בכל דף אחר כאן */
+  ["touchstart","mousedown"].forEach(function(ev){
+    document.addEventListener(ev, function once(){
+      try{ Tone.start(); }catch(e){}
+      document.removeEventListener(ev, once);
+    }, {passive:true});
+  });
+})();
+</script>
+</body>
+</html>
