@@ -73,16 +73,17 @@
   .btn.on{ background:linear-gradient(180deg,#FFD98A,var(--orange)); color:#3a2a05; border-color:#B07C06 }
   .btn:focus-visible{ outline:3px solid var(--orange); outline-offset:2px }
   #spacer{ flex:1 1 auto }
-  #count{ color:var(--dim); font-size:clamp(10px,2.6dvh,13px); font-variant-numeric:tabular-nums }
+  #count{ color:var(--dim); font-size:clamp(10px,2.6dvh,13px);
+    font-variant-numeric:tabular-nums; direction:ltr }
 
   /* ---------- אזור ההנחיה ---------- */
   #lane{
     flex:0 0 auto; position:relative; overflow:hidden;
-    height:34dvh; height:34vh;
+    height:44dvh; height:44vh;
     background:radial-gradient(120% 140% at 50% 0%,#2a1f4d 0%,#160c26 75%);
     direction:ltr;
   }
-  @supports (height:1dvh){ #lane{ height:34dvh } }
+  @supports (height:1dvh){ #lane{ height:44dvh } }
 
   /* החמשה */
   #staffScroll{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden }
@@ -352,16 +353,16 @@
     noteEls = [];
     var H = lane.clientHeight || 160;
     /* חמישה קווים בחצי התחתון, כדי שדו שמתחת לחמשה עדיין ייכנס */
-    var gap = Math.max(11, Math.min(26, H * 0.115));
-    var bottomLine = H * 0.70;              /* הקו התחתון, מי */
+    var gap = Math.max(13, Math.min(30, H * 0.125));
+    var bottomLine = H * 0.76;              /* הקו התחתון, מי */
     for (var i = 0; i < 5; i++){
       var ln = document.createElement("div");
       ln.className = "sline";
       ln.style.top = (bottomLine - i * gap) + "px";
       staffInner.appendChild(ln);
     }
-    var d = Math.round(gap * 1.75);
-    var spacing = Math.round(d * 1.3);
+    var d = Math.round(gap * 1.3);
+    var spacing = Math.round(d * 1.5);
     staffInner.style.width = (song.notes.length * spacing + spacing * 1.2) + "px";
 
     song.notes.forEach(function(n, i){
