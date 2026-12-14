@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>הפסנתר של סול</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body, html { 
+            margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; 
+            background-color: #000; user-select: none; -webkit-user-select: none; 
+            touch-action: none; 
+        }
+
+        #start-screen { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); color: white; display: flex; 
+            justify-content: center; align-items: center; z-index: 1000; 
+            cursor: pointer; text-align: center; 
+        }
+
+        #start-screen h1 {
+            font-size: 24px; line-height: 1.7; margin: 0; padding: 0 24px;
+            position: relative; z-index: 2;
+            text-shadow: 0 2px 14px rgba(0,0,0,.75);
+        }
+
+        /* מי שכבר נכנס לפסנתר וחזר לאורך רואה הודעה אחרת.
+           ההודעה הראשונה כבר הוסתרה, והבועות כבר התפוצצו, ובלי זה
+           נשאר מסך סגול ריק בלי שום הסבר. */
+        #turn-msg {
+            display: none; position: relative; z-index: 2;
+            margin: 0; padding: 0 24px; text-align: center;
+            font-size: 24px; line-height: 1.7; font-weight: 700;
+            opacity: 1;
+        }
+        #turn-msg svg {
+            width: 54px; height: 54px; display: block; margin: 0 auto 18px;
+        }
+
+        /* לאורך הפסנתר פשוט לא נחשף. בלי זה הוא נראה מעוך וכמו תקלה. */
+        @media (orientation: portrait) {
+            body:not(.overlay) #start-screen { display: flex !important; background: #140820; }
+            body:not(.overlay) #piano-scroll-wrapper { visibility: hidden; }
+
+            body.entered:not(.overlay) #start-screen h1 { display: none }
+            body.entered:not(.overlay) #bubbles { display: none }
+            body.entered:not(.overlay) #turn-msg { display: block }
+        }
+
+        /* ---------- בועות הכניסה ---------- */
+        #bubbles {
+            position: absolute; inset: 0; overflow: hidden;
+            z-index: 1; pointer-events: none;
+        }
+        #bubbles i {
+            position: absolute; bottom: -22vmin;
+            display: flex; align-items: center; justify-content: center;
+            width: var(--d); height: var(--d); border-radius: 50%;
+            background:
+                radial-gradient(circle at 32% 28%, rgba(255,255,255,.92) 0 6%, rgba(255,255,255,.28) 14%, rgba(255,255,255,0) 42%),
+                radial-gradient(circle at 50% 50%, var(--c) 0 58%, rgba(255,255,255,.14) 78%, rgba(255,255,255,.34) 100%);
+            box-shadow: inset 0 0 14px rgba(255,255,255,.35), 0 0 18px var(--c);
+            opacity: 0;
+            animation: rise var(--t) linear var(--delay) infinite;
+        }
+        @keyframes rise {
+            0%   { transform: translate3d(0,0,0) scale(.72);        opacity: 0 }
+            12%  {                                                   opacity: .85 }
+            50%  { transform: translate3d(var(--sway),-58vh,0) scale(1) }
+            88%  {                                                   opacity: .7 }
+            100% { transform: translate3d(0,-118vh,0) scale(1.08);   opacity: 0 }
+        }
+
+        /* תו הזהב שמסתתר בתוך הבועה.
+           בלי filter, בלי גרדיאנט ובלי אחוזים על ה-SVG: כל אחד מהם
+           לבדו הספיק כדי שספארי לא יצייר אותו. הניגודיות נעשית בקו מתאר. */
+        #bubbles i b {
+            display: block; width: 46%; height: 46%; flex: 0 0 auto;
+        }
+        /* פנים של דמות. גדולות מעט מהתו, כי צריך לזהות מי זאת.
+           החיתוך הוא ריבוע, ולכן בלי המסכה נשאר קו ישר מתחת לכתפיים.
+           המסכה ממיסה את הקצה למעגל, והחיתוך העגול הוא גיבוי אם היא לא נתמכת. */
+        /* הדהייה העגולה אפויה בתוך קובץ התמונה, ולכן אין כאן מסכה.
+           מסכת CSS לא נתמכת אחיד, וגם יצרה דהייה כפולה. */
+        #bubbles i b.face { width: 72%; height: 72% }
+        #bubbles i img { display: block; width: 100%; height: 100%;
+            object-fit: contain; pointer-events: none }
+        #bubbles i svg { display: block; width: 100%; height: 100%; opacity: .97 }
+
+        /* סרטון המעבר שחני הכינה. מסך הכניסה נמסך אליו,
+           והוא נמוג אל הפסנתר האמיתי. */
+        #intro {
+            position: fixed; inset: 0; z-index: 1500;
+            width: 100%; height: 100%; object-fit: cover;
+            background: #000; display: none; opacity: 0;
+            transition: opacity .3s ease;
+            pointer-events: none;
+        }
+        #intro.vis { pointer-events: auto; cursor: pointer }
+
+        /* הסרטון ארוך, ולכן חייבת להיות דרך לדלג. מופיעה אחרי שתי שניות
+           כדי שלא תסתיר את ההתחלה, ונעלמת לבד. */
+        #skip-tip {
+            position: fixed; z-index: 1501;
+            left: 50%; transform: translateX(-50%);
+            bottom: max(14px, env(safe-area-inset-bottom, 0px));
+            padding: 8px 18px; border-radius: 999px;
+            background: rgba(20,8,32,.7); color: rgba(255,255,255,.92);
+            font-family: system-ui,"Segoe UI",sans-serif; font-size: 14px; font-weight: 700;
+            direction: rtl; pointer-events: none;
+            display: none; opacity: 0; transition: opacity .45s ease;
+            -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+        }
+        #skip-tip.show { display: block; opacity: 1 }
+        #intro.on { display: block }
+        #intro.vis { opacity: 1 }
+        #intro.out { opacity: 0; transition: opacity .7s ease }
+        @media (orientation: portrait) { #intro { display: none !important } }
+
+        /* בנגיעה מסך הכניסה כולו נמסך אל ההנפשה. הבועות ממשיכות לרחף
+           בזמן הדהייה, ולכן המעבר רציף ולא נראה כמו חיתוך. */
+        #start-screen.pop { opacity: 0; transition: opacity .6s ease }
+
+        @media (prefers-reduced-motion: reduce) {
+            #bubbles i { animation: none; opacity: .5 }
+        }
+
+        #piano-scroll-wrapper {
+            width: 100vw; height: 100vh; overflow-x: auto; overflow-y: hidden;
+            background-color: #000; display: flex;
+        }
+
+        #piano-container { 
+            display: flex; height: 100%; width: 100%; min-width: 100vw; 
+            padding: 0; margin: 0;
+        }
+
+        .piano { 
+            display: flex; position: relative; direction: ltr; height: 100%; width: 100%;
+        }
+        
+        .key { 
+            position: relative; border: 1px solid #000; box-sizing: border-box; 
+            display: flex; flex-direction: column; 
+            justify-content: flex-end; 
+            align-items: center; 
+        }
+
+        .white-key { 
+            flex: 1 0 auto; width: 7.14vw; 
+            height: 80%; background-color: white; z-index: 1; 
+            border-radius: 0 0 10px 10px; 
+        }
+
+        .black-key { 
+            width: 4.5vw; height: 40%; 
+            background-color: #333; z-index: 2; 
+            margin-left: -2.25vw; margin-right: -2.25vw; 
+            border-radius: 0 0 6px 6px; 
+        }
+        
+        .key.active { background-color: #ffeb3b !important; }
+
+        .character-img { 
+            width: 90%; height: auto; 
+            max-height: 60%; 
+            object-fit: contain; pointer-events: none; 
+            margin-bottom: clamp(8px, calc(40vh - 82px), 60px); 
+        }
+    </style>
+</head>
+<body>
+
+<div id="start-screen">
+  <div id="bubbles"></div>
+  <h1>סובבו את הטלפון לרוחב<br>וגעו במסך כדי להתחיל 🎹</h1>
+  <div id="turn-msg">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="8.2" y="2.4" width="7.6" height="13" rx="1.8" stroke="#FFC63F" stroke-width="1.8"/>
+      <path d="M4.2 17.6a9 9 0 0 0 15.6 0" stroke="#FFC63F" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M17.4 17.6h2.6V15" stroke="#FFC63F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    סובבו את הנייד לרוחב<br>והפסנתר חוזר
+  </div>
+</div>
+
+<video id="intro" src="intro-v4.mp4" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
+<div id="skip-tip">געו כדי לדלג</div>
+<audio id="intro-snd" src="intro-snd-v2.mp3" preload="auto" playsinline></audio>
+
+<div id="piano-scroll-wrapper">
+    <div id="piano-container">
+        <div class="piano" id="piano"></div>
+    </div>
+</div>
+
+<script>
+    Tone.context.latencyHint = 'fastest';
+    Tone.context.lookAhead = 0;
+
+    const startScreen = document.getElementById('start-screen');
+
+    /* להתחיל להוריד את סרטון המעבר כבר עכשיו, כדי שיהיה מוכן בנגיעה */
+    (function(){
+        const v = document.getElementById('intro');
+        if (v && v.load) { try { v.load(); } catch(e) {} }
+    })();
+
+    /* תו זהב מצויר, לא אימוג'י. שתי צורות לסירוגין: תו בודד ותו כפול. */
+    /* שש הדמויות שיש להן פנים. הדלת של סי אינה דמות ואין לה פנים,
+       ולכן היא נשארת עם תו זהב. */
+    window.FACES = ['do','re','mi','fa','sol','la'];
+
+    window.bubbleFace = function(id){
+        return '<img src="faces/' + id + '-v2.png" alt="">';
+    };
+
+    window.goldNoteSvg = function(i, glow){
+        /* מילוי אחיד ולא גרדיאנט, כי url(#id) דורש מזהה ייחודי ופתרון paint server,
+           ושניהם נשברו בספארי. הניגודיות מגיעה מקו מתאר כהה. */
+        const GOLD = '#FFC63F', EDGE = glow ? '#FFF0BC' : '#6B3B00';
+        const w = glow ? 3.4 : 2.6, o = glow ? .75 : .55;
+        const shape = (i % 2 === 0)
+            ? '<ellipse cx="8.4" cy="17.6" rx="4.4" ry="3.5" transform="rotate(-18 8.4 17.6)"/>' +
+              '<path d="M12.4 17.4V4.1c3.7.7 6.1 2.7 6.1 5.7 0 1.6-.6 2.9-1.8 4" fill="none"/>'
+            : '<ellipse cx="6.3" cy="18.1" rx="3.8" ry="3"   transform="rotate(-18 6.3 18.1)"/>' +
+              '<ellipse cx="17.3" cy="15.9" rx="3.8" ry="3"  transform="rotate(-18 17.3 15.9)"/>' +
+              '<path d="M9.7 17.9V6.1l10.9-2.3v11.6" fill="none"/>' +
+              '<path d="M9.7 9.2l10.9-2.3" fill="none"/>';
+        return '<svg viewBox="0 0 24 24" width="100%" height="100%" ' +
+               'preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+                 '<g stroke="' + EDGE + '" stroke-width="' + (w + 2.4) + '" stroke-opacity="' + o + '" ' +
+                    'stroke-linecap="round" stroke-linejoin="round" fill="none">' + shape + '</g>' +
+                 '<g fill="' + GOLD + '" stroke="' + GOLD + '" stroke-width="' + w + '" ' +
+                    'stroke-linecap="round" stroke-linejoin="round">' + shape + '</g>' +
+               '</svg>';
+    };
+
+    /* אייפון מרשה לנגן סרטון רק אם הבקשה יוצאת מתוך נגיעה אמיתית.
+       לכן נוגעים בו כאן, בתוך המחווה עצמה, ומיד עוצרים ומחזירים לאפס.
+       מאותו רגע מותר לנו להפעיל אותו מתי שנרצה. */
+    let introPrimed = false, introLive = false;
+    function primeIntro(){
+        const v = document.getElementById('intro');
+        const a = document.getElementById('intro-snd');
+        if (!v || introPrimed) return;
+        introPrimed = true;
+        /* גם השמע נוגע כאן, בתוך המחווה, אחרת אייפון יסרב לו אחר כך */
+        if (a) {
+            try {
+                const qa = a.play();
+                if (qa && qa.then) {
+                    qa.then(function(){ if (!introLive) { try { a.pause(); } catch(e) {} } })
+                      .catch(function(){});
+                }
+            } catch(e) {}
+        }
+        try {
+            v.muted = true;
+            const q = v.play();
+            /* לעצור רק אם ההפעלה האמיתית עוד לא התחילה, אחרת נהרוג אותה */
+            if (q && q.then) {
+                /* רק לעצור. קפיצה לאפס מיד אחרי הפעלה מקפיאה את הנגן
+                   ומחזירה אותו ממצב טעון למצב של מטא-נתונים בלבד. */
+                q.then(function(){
+                    if (introLive) return;
+                    try { v.pause(); } catch(e) {}
+                }).catch(function(){});
+            } else if (!introLive) {
+                try { v.pause(); } catch(e) {}
+            }
+        } catch(e) {}
+    }
+
+    /* סרטון המעבר. מתגלה רק כשהדפדפן מדווח שהוא באמת מתנגן,
+       ואם הוא לא יוצא לדרך בזמן סביר פשוט מדלגים. */
+    function playIntro(){
+        const v = document.getElementById('intro');
+        if (!v || !window.matchMedia('(orientation: landscape)').matches) return;
+
+        introLive = true;
+        const snd = document.getElementById('intro-snd');
+        let done = false, started = false;
+        function finish(){
+            if (done) return;
+            done = true;
+            if (snd) { try { snd.pause(); } catch(e) {} }
+            const t = document.getElementById('skip-tip');
+            if (t) t.classList.remove('show');
+            v.classList.add('out');
+            setTimeout(function(){
+                v.classList.remove('on', 'vis', 'out');
+                try { v.pause(); } catch(e) {}
+                const t2 = document.getElementById('skip-tip');
+                if (t2) t2.classList.remove('show');
+            }, 760);
+        }
+
+        const tip = document.getElementById('skip-tip');
+        function hideTip(){ if (tip) tip.classList.remove('show'); }
+
+        function skip(e){
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            finish();
+        }
+        ['touchstart','mousedown'].forEach(function(ev){
+            v.addEventListener(ev, skip, { passive: false });
+            if (tip) tip.addEventListener(ev, skip, { passive: false });
+        });
+
+        v.classList.add('on');
+
+        function onPlaying(){
+            started = true;
+            v.classList.add('vis');
+            const left = Math.max(600, (v.duration || 15) * 1000 - v.currentTime * 1000);
+            setTimeout(finish, left + 120);
+            /* ההצעה לדלג מופיעה אחרי שתי שניות ונעלמת לבד */
+            setTimeout(function(){ if (!done && tip) tip.classList.add('show'); }, 2000);
+            setTimeout(hideTip, 7000);
+        }
+        /* מתגלה רק כשהוא באמת רץ. בלי זה רואים מלבן שחור. */
+        v.addEventListener('playing', onPlaying, { once: true });
+        /* אם הוא כבר רץ מרגע השחרור, האירוע לא יירה שוב */
+        if (!v.paused && v.currentTime > 0) onPlaying();
+
+        v.addEventListener('ended', finish, { once: true });
+
+        try {
+            v.muted = true;
+            const q = v.play();
+            if (q && q.catch) q.catch(function(){ finish(); });
+        } catch(e) { finish(); }
+
+        /* השמע רץ לצד הסרטון. אם הוא נופל, הסרטון ממשיך בשקט. */
+        function startSound(){
+            if (!snd || done) return;
+            try {
+                const qs = snd.play();
+                if (qs && qs.catch) qs.catch(function(){});
+            } catch(e) {}
+        }
+        startSound();
+        /* ביטוח: אם השחרור שבתוך המחווה עצר אותו אחרי שכבר התחלנו,
+           מפעילים שוב. בלי זה הכניסה יכולה לצאת שקטה. */
+        setTimeout(function(){ if (snd && snd.paused) startSound(); }, 350);
+        setTimeout(function(){ if (snd && snd.paused) startSound(); }, 900);
+
+        /* לא התחיל בזמן סביר: מדלגים. 400 קילובייט בסלולרי
+           לא נטענים בחצי שנייה, ולכן הסף כאן נדיב. */
+        setTimeout(function(){ if (!started) finish(); }, 1800);
+    }
+
+    /* בועות הכניסה. הצבעים הם צבעי התווים הקבועים של המשפחה. */
+    (function(){
+        const COLS = ['#ff6b6b','#ffa35c','#f2cf52','#5fcb82','#5cacea','#9c86ea','#e37bcb'];
+        const host = document.getElementById('bubbles');
+        const frag = document.createDocumentFragment();
+
+        /* קודם מגרילים גדלים, ואז נותנים את הפנים לשש הבועות הגדולות ביותר,
+           כי פרצוף בבועה זעירה לא ניתן לזיהוי. */
+        const COUNT = 22;
+        const sizes = [];
+        for (let i = 0; i < COUNT; i++) sizes.push({ i: i, d: 6.5 + Math.random() * 13.5 });
+        /* לעשר הבועות הגדולות יש פנים. הדמויות חוזרות, כמו בסרטון שחני הכינה. */
+        const biggest = sizes.slice().sort(function(a, c){ return c.d - a.d; }).slice(0, 10);
+        const faceOf = {};
+        biggest.forEach(function(entry, k){ faceOf[entry.i] = window.FACES[k % window.FACES.length]; });
+
+        for (let i = 0; i < COUNT; i++) {
+            const b = document.createElement('i');
+            b.innerHTML = faceOf[i]
+                ? '<b class="face">' + window.bubbleFace(faceOf[i]) + '</b>'
+                : '<b>' + window.goldNoteSvg(i) + '</b>';
+            if (faceOf[i]) b.dataset.face = faceOf[i];
+            const d = sizes[i].d;
+            b.style.setProperty('--d', d.toFixed(1) + 'vmin');
+            b.style.setProperty('--c', COLS[i % COLS.length]);
+            b.style.setProperty('--t', (7 + Math.random() * 7).toFixed(1) + 's');
+            b.style.setProperty('--delay', (-Math.random() * 12).toFixed(1) + 's');
+            b.style.setProperty('--sway', (Math.random() * 16 - 8).toFixed(1) + 'vw');
+            b.style.left = (Math.random() * 92).toFixed(1) + '%';
+            b.style.setProperty('--bx', (Math.random() * 70 - 35).toFixed(0) + 'vw');
+            b.style.setProperty('--by', (Math.random() * 70 - 35).toFixed(0) + 'vh');
+            frag.appendChild(b);
+        }
+        host.appendChild(frag);
+    })();
+    let isMouseDown = false;
+
+    const sampler = new Tone.Sampler({
+        urls: {
+            "C3": "c3.mp3", "C#3": "cd3.mp3", "D3": "d3.mp3", "D#3": "dd3.mp3", "E3": "e3.mp3",
+            "F3": "f3.mp3", "F#3": "fd3.mp3", "G3": "g3.mp3", "G#3": "gd3.mp3", "A3": "a3.mp3", "A#3": "ad3.mp3", "B3": "b3.mp3",
+            "C4": "c4.mp3", "C#4": "cd4.mp3", "D4": "d4.mp3", "D#4": "dd4.mp3", "E4": "e4.mp3",
+            "F4": "f4.mp3", "F#4": "fd4.mp3", "G4": "g4.mp3", "G#4": "gd4.mp3", "A4": "a4.mp3", "A#4": "ad4.mp3", "B4": "b4.mp3"
+        },
+        baseUrl: "https://hanibarsol.github.io/sol-virtualpiano/sound3/",
+        release: 4, 
+        onload: () => console.log("המערכת מוכנה")
+    }).toDestination();
+    
+    sampler.polyphony = 12;
+    
+    /* הנגיעה פותחת את השמע, אבל המסך נסגר רק לרוחב.
+       לאורך הבועות ממשיכות לעלות ומחכות שיסובבו את המכשיר. */
+    const landscape = window.matchMedia('(orientation: landscape)');
+    let touched = false;
+
+    function leaveStartScreen(){
+        if (!touched || !landscape.matches) return;
+        if (startScreen.classList.contains('pop')) return;
+        document.body.classList.add('entered');
+        startScreen.classList.add('pop');
+        setTimeout(function(){ startScreen.style.display = 'none'; }, 700);
+        playIntro();
+    }
+
+    startScreen.addEventListener('click', async (ev) => {
+        primeIntro();        /* חייב להיות לפני ה-await, אחרת אייפון כבר לא סופר את זה כנגיעה */
+        await Tone.start();
+        touched = true;
+        initTouchControls();   /* הקלידים מוכנים גם אם עוד לא סובבו */
+        leaveStartScreen();
+    });
+
+    /* שלושה מאזינים, כי matchMedia לבדו לא תמיד נורה בסיבוב */
+    if (landscape.addEventListener) landscape.addEventListener('change', leaveStartScreen);
+    else if (landscape.addListener) landscape.addListener(leaveStartScreen);
+    window.addEventListener('resize', leaveStartScreen);
+    window.addEventListener('orientationchange', function(){ setTimeout(leaveStartScreen, 120); });
+
+    /* רשת ביטחון: בדיקה תקופתית כל עוד מסך הפתיחה פתוח.
+       באייפון אירועי הסיבוב לא תמיד מגיעים, ובלי זה המסך נשאר תקוע מעל הפסנתר. */
+    const watch = setInterval(function(){
+        if (startScreen.style.display === 'none') { clearInterval(watch); return; }
+        leaveStartScreen();
+    }, 300);
+
+    const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const characterImages = ["https://hanibarsol.github.io/sol-virtualpiano/%D7%93%D7%95.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A8%D7%94.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%9E%D7%99.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A4%D7%94.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A1%D7%95%D7%9C.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%9C%D7%94.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A1%D7%99.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%93%D7%95.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A8%D7%94.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%9E%D7%99.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A4%D7%94.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A1%D7%95%D7%9C.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%9C%D7%94.png", "https://hanibarsol.github.io/sol-virtualpiano/%D7%A1%D7%99.png"];
+    const pianoElement = document.getElementById('piano');
+    let whiteKeyIndex = 0;
+
+    [3, 4].forEach(octave => {
+        notes.forEach(note => {
+            const isBlack = note.includes('#');
+            const fullNote = note + octave;
+            const key = document.createElement('div');
+            key.className = `key ${isBlack ? 'black-key' : 'white-key'}`;
+            key.dataset.note = fullNote;
+
+            if (!isBlack) {
+                const topSpacer = document.createElement('div');
+                topSpacer.style.flexGrow = "1";
+                topSpacer.style.minHeight = "10px";
+                key.appendChild(topSpacer);
+
+                const img = document.createElement('img');
+                img.src = characterImages[whiteKeyIndex] || "";
+                img.className = 'character-img';
+                key.appendChild(img);
+
+                whiteKeyIndex++;
+            }
+
+            const play = () => {
+                key.classList.add('active');
+                sampler.triggerAttack(fullNote);
+            };
+            const stop = () => {
+                key.classList.remove('active');
+                sampler.triggerRelease(fullNote);
+            };
+
+            // אירועי עכבר למחשב
+            key.onmousedown = (e) => { e.preventDefault(); isMouseDown = true; play(); };
+            key.onmouseup = () => { isMouseDown = false; stop(); };
+            key.onmouseenter = () => { if (isMouseDown) play(); };
+            key.onmouseleave = stop;
+
+            pianoElement.appendChild(key);
+        });
+    });
+
+    // --- עטפנו את מנגנון הטאץ' בפונקציה ---
+    function initTouchControls() {
+        let activeTouchedKey = null;
+
+        const getKeyFromTouch = (touch) => {
+            const el = document.elementFromPoint(touch.clientX, touch.clientY);
+            if (!el) return null;
+            return el.closest('.key');
+        };
+
+        document.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const key = getKeyFromTouch(touch);
+            
+            if (key) {
+                activeTouchedKey = key;
+                key.classList.add('active');
+                sampler.triggerAttack(key.dataset.note);
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const currentKey = getKeyFromTouch(touch);
+
+            if (currentKey !== activeTouchedKey) {
+                if (activeTouchedKey) {
+                    activeTouchedKey.classList.remove('active');
+                    sampler.triggerRelease(activeTouchedKey.dataset.note);
+                }
+                
+                if (currentKey) {
+                    currentKey.classList.add('active');
+                    sampler.triggerAttack(currentKey.dataset.note);
+                }
+                
+                activeTouchedKey = currentKey;
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            if (activeTouchedKey) {
+                activeTouchedKey.classList.remove('active');
+                sampler.triggerRelease(activeTouchedKey.dataset.note);
+                activeTouchedKey = null;
+            }
+        }, { passive: false });
+    }
+
+</script>
+<style>
+  /* הקלידים יורדים ב-20vh ושומרים בדיוק על גובהם: 80vh ללבן, 40vh לשחור */
+  #piano-scroll-wrapper{ height:80vh !important; margin-top:20vh; }
+  .white-key{ height:100% !important; }
+  .black-key{ height:50% !important; }
+
+  /* ===== פאנל הבקרה, בסגנון כלי נגינה ===== */
+  #panel{
+    position:fixed; top:0; left:0; right:0; height:20vh; z-index:400;
+    background:linear-gradient(180deg,#34343a 0%,#232328 42%,#17171b 100%);
+    border-bottom:1px solid #000;
+    display:flex; align-items:center; justify-content:center;
+    gap:clamp(14px,4vw,42px);
+    direction:rtl; font-family:system-ui,"Segoe UI",sans-serif;
+    overflow:hidden;
+  }
+  /* שיוף מתכתי עדין */
+  #panel::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,0) 1px 3px);
+  }
+  /* קו אור בתחתית, שם שהקלידים מתחילים */
+  #panel::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:#189E8A; box-shadow:0 0 10px 1px rgba(24,158,138,.85);
+  }
+
+  .pad-wrap{
+    position:relative; z-index:1;
+    display:flex; flex-direction:column; align-items:center; gap:clamp(3px,1.1vh,7px);
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+  }
+  .pad{
+    width:clamp(34px,11vh,54px); height:clamp(34px,11vh,54px);
+    border-radius:clamp(6px,1.8vh,10px);
+    border:1px solid rgba(255,255,255,.35);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .pad svg{ width:58%; height:58%; display:block; }
+  .pad-wrap span{
+    color:#EDEDF2; font-size:clamp(8px,2.6vh,13px); font-weight:800;
+    white-space:nowrap; text-shadow:0 1px 2px #000;
+  }
+  .pad-wrap.pressed .pad{ transform:scale(.9); }
+
+  .p1 .pad{ background:linear-gradient(180deg,#5B8AD6,#3B6BB2);
+            box-shadow:0 0 12px 2px rgba(59,107,178,.75), inset 0 1px 0 rgba(255,255,255,.4); }
+  .p2 .pad{ background:linear-gradient(180deg,#FFC24A,#F2A412);
+            box-shadow:0 0 12px 2px rgba(242,164,18,.75), inset 0 1px 0 rgba(255,255,255,.45); }
+  .p3 .pad{ background:linear-gradient(180deg,#2FC3AC,#189E8A);
+            box-shadow:0 0 12px 2px rgba(24,158,138,.75), inset 0 1px 0 rgba(255,255,255,.4); }
+</style>
+
+<div id="panel">
+  <div class="pad-wrap p1">
+    <div class="pad">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M3.5 5.4c3-1.2 5.5-1.2 8.5.4 3-1.6 5.5-1.6 8.5-.4v13.2c-3-1.2-5.5-1.2-8.5.4-3-1.6-5.5-1.6-8.5-.4V5.4Z" fill="#fff"/>
+        <path d="M12 5.8v13.2" stroke="#3B6BB2" stroke-width="1.4"/>
+      </svg>
+    </div>
+    <span>הסיפור של המשפחה</span>
+  </div>
+
+  <div class="pad-wrap p2">
+    <div class="pad">
+      <svg viewBox="0 0 24 24" fill="none">
+        <rect x="2.6" y="2.6" width="8.6" height="8.6" rx="1.7" fill="#fff"/>
+        <rect x="12.8" y="2.6" width="8.6" height="8.6" rx="1.7" fill="#fff" opacity=".5"/>
+        <rect x="2.6" y="12.8" width="8.6" height="8.6" rx="1.7" fill="#fff" opacity=".5"/>
+        <rect x="12.8" y="12.8" width="8.6" height="8.6" rx="1.7" fill="#fff"/>
+      </svg>
+    </div>
+    <span>משחק הזיכרון</span>
+  </div>
+
+  <div class="pad-wrap p3">
+    <div class="pad">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M2.5 6.5h19M2.5 10.3h19M2.5 14.1h19M2.5 17.9h19" stroke="#fff" stroke-width="1.1" opacity=".75"/>
+        <circle cx="8.4" cy="16" r="2.7" fill="#fff"/>
+        <path d="M11.1 16V6.2l6.6-1.5v9.6" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+        <circle cx="15" cy="14.3" r="2.7" fill="#fff"/>
+      </svg>
+    </div>
+    <span>ללמוד תווים</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  document.querySelectorAll('.pad-wrap').forEach(function(w){
+    ['touchstart','mousedown'].forEach(function(ev){
+      w.addEventListener(ev,function(e){
+        e.preventDefault(); e.stopPropagation();
+        w.classList.add('pressed');
+        setTimeout(function(){ w.classList.remove('pressed'); },200);
+      },{passive:false});
+    });
+  });
+})();
+</script>
+<style>
+  /* מדידה לפי הגובה שבאמת נראה, לא לפי גובה המסך התיאורטי.
+     השורה הראשונה היא גיבוי לדפדפנים ישנים, השנייה היא האמיתית. */
+  html,body{height:100%}
+  #panel{ height:20vh; height:20dvh; }
+  #piano-scroll-wrapper{
+    height:80vh !important;  margin-top:20vh;
+    height:80dvh !important; margin-top:20dvh;
+  }
+  .character-img{
+    margin-bottom:clamp(8px,calc(32vh - 66px),48px);
+    margin-bottom:clamp(8px,calc(32dvh - 66px),48px);
+  }
+</style>
+<style>
+  /* הכיתוב עובר לצד האייקון, ושומרים אוויר מעל קו האור */
+  #panel{ padding-bottom:7px; gap:clamp(10px,3vw,40px); }
+  .pad-wrap{
+    flex-direction:row; align-items:center;
+    gap:clamp(5px,1.2vw,10px);
+  }
+  .pad{
+    width:clamp(32px,13dvh,48px); height:clamp(32px,13dvh,48px);
+    border-radius:clamp(6px,2.2dvh,11px);
+  }
+  .pad-wrap span{ font-size:clamp(9px,3.4dvh,15px); }
+</style>
+<style>
+  /* במסך צר (טלפון לאורך) חוזרים לכיתוב מתחת לאייקון, שם יש מספיק גובה */
+  @media (max-width:700px){
+    .pad-wrap{ flex-direction:column; gap:clamp(3px,1vh,7px) }
+    #panel{ gap:clamp(8px,3vw,24px) }
+    .pad-wrap span{ font-size:clamp(9px,1.5dvh,13px) }
+  }
+</style>
+<style>
+  #fsbtn{
+    position:absolute; left:10px; top:50%; transform:translateY(-50%); z-index:3;
+    width:clamp(30px,9dvh,40px); height:clamp(30px,9dvh,40px);
+    border-radius:8px; border:1px solid rgba(255,255,255,.3);
+    background:linear-gradient(180deg,#4a4a52,#2b2b31);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #fsbtn svg{width:56%;height:56%;display:block}
+  #fsbtn.pressed{transform:translateY(-50%) scale(.9)}
+
+  #howto{
+    position:fixed; inset:0; z-index:800; display:none;
+    background:rgba(10,6,16,.9); align-items:center; justify-content:center;
+    direction:rtl; font-family:system-ui,"Segoe UI",sans-serif;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));
+  }
+  #howto.open{display:flex}
+  #howto-card{
+    background:#43225A; color:#fff; border-radius:18px; padding:18px 22px;
+    max-width:min(520px,92vw); text-align:right; box-shadow:0 10px 40px rgba(0,0,0,.6);
+  }
+  #howto-card h3{margin:0 0 10px; font-size:clamp(15px,4dvh,19px); font-weight:800}
+  #howto-card ol{margin:0; padding-inline-start:20px; font-size:clamp(12px,3.2dvh,15px); line-height:1.75; font-weight:600}
+  #howto-card p{margin:10px 0 0; font-size:clamp(11px,2.8dvh,13px); opacity:.8; font-weight:600}
+  #howto-close{
+    margin-top:14px; width:100%; background:#189E8A; color:#fff; border:none;
+    border-radius:999px; padding:10px; font-size:14px; font-weight:800; cursor:pointer;
+  }
+</style>
+
+<div id="fsbtn" aria-label="מסך מלא">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#EDEDF2" stroke-width="2.2" stroke-linecap="round">
+    <path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>
+  </svg>
+</div>
+
+<div id="howto">
+  <div id="howto-card">
+    <h3>מסך מלא באייפון</h3>
+    <ol>
+      <li>געו בכפתור השיתוף של ספארי</li>
+      <li>בחרו "הוספה למסך הבית"</li>
+      <li>פתחו את הפסנתר מהאייקון החדש</li>
+    </ol>
+    <p>משם הוא ייפתח בלי שורת כתובת ובלי לשוניות.</p>
+    <button id="howto-close">הבנתי</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('fsbtn'),
+      how=document.getElementById('howto'),
+      close=document.getElementById('howto-close'),
+      el=document.documentElement;
+  document.getElementById('panel').appendChild(btn);
+
+  function canFs(){
+    return !!(el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen);
+  }
+  function isFs(){ return !!(document.fullscreenElement||document.webkitFullscreenElement); }
+  function exitFs(){
+    (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document);
+  }
+  function enterFs(){
+    var r=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+    try{
+      var p=r.call(el);
+      if(p&&p.catch) p.catch(function(){ how.classList.add('open'); });
+    }catch(e){ how.classList.add('open'); }
+  }
+
+  function tap(e){
+    e.preventDefault(); e.stopPropagation();
+    btn.classList.add('pressed');
+    setTimeout(function(){ btn.classList.remove('pressed'); },180);
+    if(!canFs()){ how.classList.add('open'); return; }
+    if(isFs()) exitFs(); else enterFs();
+  }
+  ['touchstart','mousedown'].forEach(function(ev){
+    btn.addEventListener(ev,tap,{passive:false});
+    close.addEventListener(ev,function(e){ e.preventDefault(); e.stopPropagation(); how.classList.remove('open'); },{passive:false});
+    how.addEventListener(ev,function(e){ if(e.target===how){ e.preventDefault(); e.stopPropagation(); how.classList.remove('open'); } },{passive:false});
+  });
+})();
+</script>
+<style>
+  /* בלי מלל, והכריות נצמדות לימין. הפאנל כבר בכיוון ימין לשמאל,
+     ולכן flex-start מציב אותן בצד ימין. */
+  .pad-wrap span{ display:none }
+  #panel{
+    justify-content:flex-start;
+    padding-right:max(14px,env(safe-area-inset-right,0px));
+    gap:clamp(10px,2.2vw,22px);
+  }
+  @media (max-width:700px){
+    #panel{ gap:clamp(8px,2.5vw,16px) }
+  }
+</style>
+<script>
+(function(){
+  /* הספר הופך לווידאו, אותו ריבוע כחול ואותו עיצוב */
+  var p=document.querySelector('.p1 .pad');
+  if(p) p.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">'+
+      '<rect x="2.4" y="5" width="19.2" height="14" rx="3.2" fill="#fff"/>'+
+      '<path d="M10.2 9.6v4.8l4.3-2.4z" fill="#3B6BB2"/>'+
+    '</svg>';
+  var w=document.querySelector('.pad-wrap.p1');
+  if(w) w.dataset.soon='כאן ייפתח הסיפור של המשפחה';
+})();
+</script>
+<script>
+/* אקורדים: החלפת מנגנון המגע כך שכל אצבע מנוהלת בנפרד.
+   הפונקציה המקורית נקראת רק אחרי מסך הפתיחה, ולכן מספיק להחליף אותה כאן. */
+window.initTouchControls = function(){
+  var byFinger = {};           /* מזהה אצבע -> הקליד שהיא מחזיקה */
+  var holds = new WeakMap();   /* קליד -> כמה אצבעות מחזיקות אותו */
+
+  function keyAt(t){
+    var el = document.elementFromPoint(t.clientX, t.clientY);
+    return el ? el.closest('.key') : null;
+  }
+  function press(k){
+    if(!k) return;
+    var n = (holds.get(k) || 0) + 1;
+    holds.set(k, n);
+    if(n === 1){                       /* רק האצבע הראשונה מתחילה את הצליל */
+      k.classList.add('active');
+      try{ sampler.triggerAttack(k.dataset.note); }catch(err){}
+    }
+  }
+  function lift(k){
+    if(!k) return;
+    var n = (holds.get(k) || 1) - 1;
+    holds.set(k, n < 0 ? 0 : n);
+    if(n <= 0){                        /* רק כשהאצבע האחרונה עזבה */
+      k.classList.remove('active');
+      try{ sampler.triggerRelease(k.dataset.note); }catch(err){}
+    }
+  }
+  function offLimits(e){
+    return !!(e.target.closest && (e.target.closest('#panel') || e.target.closest('#howto') || e.target.closest('#game') || e.target.closest('#intro')));
+  }
+
+  document.addEventListener('touchstart', function(e){
+    if(offLimits(e)) return;
+    e.preventDefault();
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t = e.changedTouches[i], k = keyAt(t);
+      if(k){ byFinger[t.identifier] = k; press(k); }
+    }
+  }, {passive:false});
+
+  document.addEventListener('touchmove', function(e){
+    if(offLimits(e)) return;
+    e.preventDefault();
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t = e.changedTouches[i], k = keyAt(t), prev = byFinger[t.identifier];
+      if(k !== prev){
+        if(prev) lift(prev);
+        if(k){ press(k); byFinger[t.identifier] = k; }
+        else { delete byFinger[t.identifier]; }
+      }
+    }
+  }, {passive:false});
+
+  function finger_up(e){
+    e.preventDefault();
+    for(var i=0;i<e.changedTouches.length;i++){
+      var t = e.changedTouches[i], prev = byFinger[t.identifier];
+      if(prev){ lift(prev); delete byFinger[t.identifier]; }
+    }
+  }
+  document.addEventListener('touchend', finger_up, {passive:false});
+  document.addEventListener('touchcancel', finger_up, {passive:false});
+};
+</script>
+<style>
+  #game{
+    position:fixed; inset:0; z-index:1200; display:none;
+    flex-direction:column; background:#000;
+  }
+  #game.open{display:flex}
+  #game-bar{
+    flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    padding:6px max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px));
+    background:linear-gradient(180deg,#34343a,#1b1b20);
+    border-bottom:2px solid #189E8A;
+    direction:rtl; font-family:system-ui,"Segoe UI",sans-serif;
+  }
+  #game-back{
+    width:clamp(32px,8dvh,42px); height:clamp(32px,8dvh,42px); flex:0 0 auto;
+    border-radius:50%; border:none; background:#17A79B; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #game-back svg{width:58%;height:58%;display:block}
+  #game-bar b{color:#EDEDF2; font-size:clamp(12px,3dvh,15px); font-weight:800}
+  #game-frame{flex:1 1 auto; width:100%; border:0; display:block; background:#fff}
+
+  /* הסיפור מצולם לאורך, ולכן לרוחב הוא יוצא רצועה צרה.
+     זאת הצעה שנעלמת מעצמה, לא חסימה. */
+  #rotate-tip{
+    position:absolute; z-index:3; left:50%; transform:translateX(-50%);
+    top:calc(clamp(32px,8dvh,42px) + 18px);
+    display:none; align-items:center; gap:9px;
+    padding:9px 16px; border-radius:999px;
+    background:rgba(20,8,32,.86); color:#fff;
+    font-family:system-ui,"Segoe UI",sans-serif; font-size:14px; font-weight:700;
+    direction:rtl; pointer-events:none; opacity:0;
+    transition:opacity .4s ease;
+    -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  }
+  #rotate-tip.show{display:flex; opacity:1}
+  #rotate-tip svg{width:20px; height:20px; display:block; flex:0 0 auto}
+  @media (orientation: portrait){ #rotate-tip{display:none !important} }
+</style>
+
+<div id="game">
+  <div id="game-bar">
+    <button id="game-back" aria-label="חזרה לפסנתר">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2.5" y="7" width="19" height="10" rx="1.6" fill="#fff"/>
+        <path d="M7.4 7v6.4M12 7v6.4M16.6 7v6.4" stroke="#17A79B" stroke-width="1.5"/>
+        <rect x="5.4" y="7" width="2.6" height="4.4" rx=".6" fill="#17A79B"/>
+        <rect x="10" y="7" width="2.6" height="4.4" rx=".6" fill="#17A79B"/>
+        <rect x="14.6" y="7" width="2.6" height="4.4" rx=".6" fill="#17A79B"/>
+      </svg>
+    </button>
+    <b>חזרה לפסנתר</b>
+  </div>
+  <iframe id="game-frame" title="משחק הזיכרון" allow="autoplay"></iframe>
+  <div id="rotate-tip">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="7.5" y="2.6" width="9" height="15" rx="2" stroke="#FFC63F" stroke-width="2"/>
+      <path d="M4.4 19.4a9 9 0 0 0 15.2 0" stroke="#FFC63F" stroke-width="2" stroke-linecap="round"/>
+      <path d="M17.2 19.4h2.8v-2.8" stroke="#FFC63F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>אפשר לסובב את הנייד לאורך, הסיפור יוצא גדול יותר</span>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* שכבת תצוגה גנרית. אין כאן שום קישור לשיעורי הפלטפורמה. */
+  var box=document.getElementById('game'), back=document.getElementById('game-back');
+  ['touchstart','mousedown'].forEach(function(ev){
+    back.addEventListener(ev,function(e){ e.preventDefault(); e.stopPropagation(); box.classList.remove('open'); },{passive:false});
+  });
+})();
+</script>
+<script>
+(function(){
+  var VIDEO='https://www.youtube-nocookie.com/embed/vUjIHSO2kzI?rel=0&playsinline=1&modestbranding=1';
+  var box=document.getElementById('game'),
+      frame=document.getElementById('game-frame'),
+      back=document.getElementById('game-back'),
+      padVideo=document.querySelector('.pad-wrap.p1');
+
+  frame.setAttribute('allow','autoplay; encrypted-media; picture-in-picture; fullscreen');
+  frame.setAttribute('allowfullscreen','');
+
+  var kind=null;
+
+  var tip=document.getElementById('rotate-tip');
+  var tipTimer=null;
+
+  function showTip(){
+    if(!tip) return;
+    clearTimeout(tipTimer);
+    tip.classList.add('show');
+    tipTimer=setTimeout(function(){ tip.classList.remove('show'); }, 5200);
+  }
+  function hideTip(){
+    if(!tip) return;
+    clearTimeout(tipTimer);
+    tip.classList.remove('show');
+  }
+
+  function openVideo(e){
+    e.preventDefault(); e.stopPropagation();
+    kind='video';
+    frame.title='הסיפור של המשפחה';
+    if(frame.src!==VIDEO) frame.src=VIDEO;
+    box.classList.add('open');
+    document.body.classList.add('overlay');   /* כדי שסיבוב לאורך לא יחזיר את מסך הפתיחה */
+    showTip();
+  }
+  ['touchstart','mousedown'].forEach(function(ev){
+    if(padVideo) padVideo.addEventListener(ev,openVideo,{passive:false});
+    /* בסגירה: סרטון חייב להיפסק, משחק נשאר כדי לא לאבד התקדמות */
+    back.addEventListener(ev,function(){
+      if(kind==='video'){ frame.src='about:blank'; kind=null; }
+      document.body.classList.remove('overlay');
+      hideTip();
+    },{passive:false});
+  });
+  /* הכרית הכתומה: משחק הזיכרון. נשאר טעון כדי לא לאבד התקדמות */
+  /* הכרית הטורקיז פותחת את המסע עצמו, שכבר נעול אחרי דו ורה.
+     התפריט הישן ב-taste/ לא נטען יותר. */
+  var GAME='memory/', TASTE='https://hanibarsol.github.io/sol-journey/?from=piano';
+  var padGame=document.querySelector('.pad-wrap.p2'),
+      padTaste=document.querySelector('.pad-wrap.p3');
+  function openGame(e){
+    e.preventDefault(); e.stopPropagation();
+    kind='game';
+    frame.title='מי מסתתר כאן?';
+    if(frame.src.indexOf(GAME)<0) frame.src=GAME;
+    box.classList.add('open');
+    document.body.classList.add('overlay');
+    hideTip();                                 /* המשחק עובד בשתי האוריינטציות */
+  }
+  if(padGame) ['touchstart','mousedown'].forEach(function(ev){
+    padGame.addEventListener(ev,openGame,{passive:false});
+  });
+
+  /* הכרית הטורקיז: טעימה מהמסע של סול */
+  function openTaste(e){
+    e.preventDefault(); e.stopPropagation();
+    kind='taste';
+    frame.title='המסע של סול';
+    if(frame.src.indexOf(TASTE)<0) frame.src=TASTE;
+    box.classList.add('open');
+    document.body.classList.add('overlay');
+    hideTip();
+  }
+  if(padTaste) ['touchstart','mousedown'].forEach(function(ev){
+    padTaste.addEventListener(ev,openTaste,{passive:false});
+  });
+})();
+</script>
+</body>
+</html>
