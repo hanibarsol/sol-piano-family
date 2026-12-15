@@ -216,8 +216,6 @@
   <b id="title">השירים של סול</b>
   <span id="spacer"></span>
   <span id="count"></span>
-  <button class="btn on" id="mSolo" type="button">לבד</button>
-  <button class="btn" id="mFall" type="button">נפילה</button>
 </div>
 
 <div id="lane">
@@ -239,7 +237,7 @@
 
 <div id="pick">
   <h1>בואו לנגן שיר</h1>
-  <p class="lead">בחרו שיר. אפשר להתקדם בקצב שלכם, או לנגן עם התווים שנופלים.</p>
+  <p class="lead">בחרו שיר. הדמויות יורדות אחת אחרי השנייה, וגעו בקליד כשהדמות מגיעה לקו.</p>
   <div class="cards" id="cards"></div>
 </div>
 
@@ -373,7 +371,9 @@
   });
 
   /* ---------------- מצב ---------------- */
-  var song = null, idx = 0, mode = "solo", started = false;
+  /* מצב אחד בלבד: נפילה. חני הורידה את מצב "לבד" ב-15.12. הקוד שלו
+     נשאר בקובץ ולא נקרא, כדי שאפשר יהיה להחזיר אותו במשפט אחד. */
+  var song = null, idx = 0, mode = "fall", started = false;
   var correctBy = {}, totalBy = {};
   var holdT0 = 0, holdIdx = -1, holdRaf = 0;
   var HOLD_MS = 1100, HOLD_OK = 0.9;
@@ -649,8 +649,6 @@
   function setMode(m){
     stopFall();
     mode = m;
-    document.getElementById("mSolo").classList.toggle("on", m === "solo");
-    document.getElementById("mFall").classList.toggle("on", m === "fall");
     fallWrap.classList.toggle("on", m === "fall");
     staffScroll.style.display = (m === "solo") ? "" : "none";
     if (!song) return;
@@ -695,8 +693,6 @@
     cards.appendChild(b);
   });
 
-  document.getElementById("mSolo").addEventListener("click", function(){ if (song) setMode("solo"); });
-  document.getElementById("mFall").addEventListener("click", function(){ if (song) setMode("fall"); });
   document.getElementById("toPick").addEventListener("click", showPick);
   document.getElementById("others").addEventListener("click", showPick);
   document.getElementById("again").addEventListener("click", function(){ setMode(mode); doneBox.classList.remove("on"); });
