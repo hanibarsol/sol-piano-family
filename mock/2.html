@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיצוב 2</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* שני היעדים הגדולים למעלה, והשירים מתחת כרשימה שיכולה לגדול. */
+  .two{display:flex;gap:clamp(8px,2.2dvh,13px);max-width:460px;margin:0 auto;width:100%}
+  .two .tile{flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(5px,1.4dvh,9px);border-radius:22px;
+    padding:clamp(11px,2.6dvh,18px) 8px;min-height:clamp(118px,22dvh,168px)}
+  .two .em{width:clamp(44px,10dvh,62px);height:clamp(44px,10dvh,62px)}
+  .two .nm{font-size:clamp(13px,3.5dvh,18px)}
+  .sect{display:flex;align-items:center;gap:9px;max-width:460px;margin:0 auto;width:100%;
+    color:var(--dim);font-size:clamp(11px,2.8dvh,14px);font-weight:800}
+  .sect::before,.sect::after{content:"";flex:1 1 auto;height:1px;background:rgba(255,255,255,.18)}
+  .rows{display:flex;flex-direction:column;gap:clamp(7px,1.8dvh,11px);
+    max-width:460px;margin:0 auto;width:100%}
+  .rows .tile{align-items:center;gap:11px;border-radius:17px;
+    padding:clamp(8px,1.9dvh,13px) clamp(11px,2.4dvh,16px);text-align:right}
+  .rows .nm{font-size:clamp(13px,3.3dvh,17px);flex:0 0 auto}
+  .rows .who{margin-right:auto}
+  @media (orientation:landscape){ .two,.sect,.rows{max-width:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>בואו נתחיל</h1>
+  <div class="two">
+    <button type="button" class="tile c-vid" data-video>
+      <span class="em"><svg viewBox="0 0 24 24"><path d="M8.4 5.6 18.6 12 8.4 18.4V5.6Z" fill="#fff"/></svg></span>
+      <span class="nm">המשפחה של סול</span>
+      <span class="hint">סרטון קצר</span>
+    </button>
+    <a class="tile c-pia" href="../index.html">
+      <span class="em"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#fff"/><g fill="#2b2b2b"><rect x="7.2" y="6" width="1.7" height="7"/><rect x="11" y="6" width="1.7" height="7"/><rect x="16.3" y="6" width="1.7" height="7"/></g><g stroke="#c9c9c9" stroke-width=".8"><line x1="6" y1="13" x2="6" y2="18"/><line x1="9.8" y1="13" x2="9.8" y2="18"/><line x1="13.6" y1="6" x2="13.6" y2="18"/><line x1="17.4" y1="13" x2="17.4" y2="18"/></g></svg></span>
+      <span class="nm">הפסנתר של סול</span>
+      <span class="hint">מנגנים חופשי</span>
+    </a>
+  </div>
+  <div class="sect">השירים</div>
+  <div class="rows">
+    <a class="tile c-s1" href="../songs/">
+      <span class="nm">יונתן הקטן</span>
+      <span class="who" data-who="סול,מי,פה,רה,דו"></span>
+    </a>
+    <a class="tile c-s2" href="../songs/">
+      <span class="nm">נצנץ כוכב קטן</span>
+      <span class="who" data-who="דו,סול,לה,פה,מי,רה"></span>
+    </a>
+  </div>
+</div>
+<div class="tag">עיצוב 2</div>
+<script src="base.js"></script>
+</body>
+</html>

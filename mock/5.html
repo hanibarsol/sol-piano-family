@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיצוב 5</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* סול מארח. הוא עומד למטה ומסתכל על ארבע בועות, והילד מזהה
+     קודם אותו ורק אחר כך את הבחירה. */
+  .wrap{justify-content:space-evenly;gap:clamp(6px,1.6dvh,11px)}
+  .bubbles{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,2dvh,14px);
+    max-width:400px;margin:0 auto;width:100%;justify-items:center}
+  .bub{border:none;font:inherit;cursor:pointer;color:#fff;text-align:center;
+    width:clamp(104px,23dvh,152px);aspect-ratio:1;border-radius:50%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;padding:8px;
+    box-shadow:0 6px 0 0 rgba(0,0,0,.3),0 10px 22px rgba(0,0,0,.34);
+    transition:transform .12s ease}
+  .bub:active{transform:translateY(2px)}
+  .bub .em{width:clamp(30px,6.6dvh,42px);height:clamp(30px,6.6dvh,42px)}
+  .bub .nm{font-size:clamp(11px,2.8dvh,15px);padding:0 4px}
+  .bub .who img{width:clamp(15px,3.6dvh,22px);height:clamp(15px,3.6dvh,22px)}
+  .host{flex:0 0 auto;display:flex;justify-content:center;align-items:flex-end;
+    min-height:0}
+  .host img{height:clamp(110px,24dvh,200px);width:auto;display:block;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.4))}
+  @media (orientation:landscape){
+    .wrap{flex-direction:row;align-items:center;gap:14px}
+    .bubbles{grid-template-columns:repeat(4,1fr);max-width:none;flex:1 1 auto}
+    .ttl{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="ttl">בואו נתחיל</h1>
+  <div class="bubbles">
+    <button type="button" class="bub tile c-vid" data-video>
+      <span class="em"><svg viewBox="0 0 24 24"><path d="M8.4 5.6 18.6 12 8.4 18.4V5.6Z" fill="#fff"/></svg></span>
+      <span class="nm">המשפחה של סול</span>
+    </button>
+    <a class="bub tile c-pia" href="../index.html">
+      <span class="em"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#fff"/><g fill="#2b2b2b"><rect x="7.2" y="6" width="1.7" height="7"/><rect x="11" y="6" width="1.7" height="7"/><rect x="16.3" y="6" width="1.7" height="7"/></g><g stroke="#c9c9c9" stroke-width=".8"><line x1="6" y1="13" x2="6" y2="18"/><line x1="9.8" y1="13" x2="9.8" y2="18"/><line x1="13.6" y1="6" x2="13.6" y2="18"/><line x1="17.4" y1="13" x2="17.4" y2="18"/></g></svg></span>
+      <span class="nm">הפסנתר של סול</span>
+    </a>
+    <a class="bub tile c-s1" href="../songs/">
+      <span class="nm">יונתן הקטן</span>
+      <span class="who" data-who="סול,מי,פה,רה,דו"></span>
+    </a>
+    <a class="bub tile c-s2" href="../songs/">
+      <span class="nm">נצנץ כוכב קטן</span>
+      <span class="who" data-who="דו,סול,לה,פה,מי,רה"></span>
+    </a>
+  </div>
+  <div class="host"><img data-ch="סול" alt="סול"></div>
+</div>
+<div class="tag">עיצוב 5</div>
+<script src="base.js"></script>
+</body>
+</html>

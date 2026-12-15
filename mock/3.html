@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיצוב 3</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* ארבע שורות רחבות. אצבע קטנה פוגעת בלי לכוון, והרשימה יכולה
+     לגדול בלי לשנות את העיצוב. */
+  .list{display:flex;flex-direction:column;gap:clamp(8px,2dvh,12px);
+    max-width:470px;margin:0 auto;width:100%}
+  .list .tile{align-items:center;gap:clamp(9px,2.2dvh,14px);border-radius:20px;
+    padding:clamp(9px,2.1dvh,15px) clamp(11px,2.4dvh,16px);text-align:right}
+  .list .em{width:clamp(40px,8.6dvh,54px);height:clamp(40px,8.6dvh,54px)}
+  .col{display:flex;flex-direction:column;gap:3px;align-items:flex-start;min-width:0}
+  .list .nm{font-size:clamp(14px,3.5dvh,18px)}
+  .list .who{margin-right:auto}
+  .arw{margin-right:auto;flex:0 0 auto;opacity:.75}
+  .arw svg{width:17px;height:17px;display:block}
+  @media (orientation:landscape){ .list{max-width:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>בואו נתחיל</h1>
+  <div class="list">
+    <button type="button" class="tile c-vid" data-video>
+      <span class="em"><svg viewBox="0 0 24 24"><path d="M8.4 5.6 18.6 12 8.4 18.4V5.6Z" fill="#fff"/></svg></span>
+      <span class="col"><span class="nm">המשפחה של סול</span><span class="hint">סרטון קצר. כדאי להתחיל ממנו</span></span>
+      <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
+    </button>
+    <a class="tile c-pia" href="../index.html">
+      <span class="em"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#fff"/><g fill="#2b2b2b"><rect x="7.2" y="6" width="1.7" height="7"/><rect x="11" y="6" width="1.7" height="7"/><rect x="16.3" y="6" width="1.7" height="7"/></g><g stroke="#c9c9c9" stroke-width=".8"><line x1="6" y1="13" x2="6" y2="18"/><line x1="9.8" y1="13" x2="9.8" y2="18"/><line x1="13.6" y1="6" x2="13.6" y2="18"/><line x1="17.4" y1="13" x2="17.4" y2="18"/></g></svg></span>
+      <span class="col"><span class="nm">הפסנתר של סול</span><span class="hint">מנגנים חופשי, בלי הוראות</span></span>
+      <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
+    </a>
+    <a class="tile c-s1" href="../songs/">
+      <span class="em"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#fff"/></svg></span>
+      <span class="col"><span class="nm">יונתן הקטן</span></span>
+      <span class="who" data-who="סול,מי,פה,רה,דו"></span>
+    </a>
+    <a class="tile c-s2" href="../songs/">
+      <span class="em"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#3a2a05"/></svg></span>
+      <span class="col"><span class="nm">נצנץ כוכב קטן</span></span>
+      <span class="who" data-who="דו,סול,לה,פה,מי,רה"></span>
+    </a>
+  </div>
+</div>
+<div class="tag">עיצוב 3</div>
+<script src="base.js"></script>
+</body>
+</html>
