@@ -38,14 +38,16 @@
             width: 54px; height: 54px; display: block; margin: 0 auto 18px;
         }
 
-        /* לאורך הפסנתר פשוט לא נחשף. בלי זה הוא נראה מעוך וכמו תקלה. */
+        /* לאורך הפסנתר מראה אוקטבה אחת, שבעה קלידים רחבים עם כל שבע
+           הדמויות. קודם הוא פשוט לא נחשף, והילד קיבל מסך שמבקש לסובב
+           לפני שראה פסנתר בכלל. ארבעה עשר קלידים ברוחב נייד הם עשרים
+           ושבעה פיקסלים לקליד, ואצבע של ילד לא פוגעת בזה. */
         @media (orientation: portrait) {
-            body:not(.overlay) #start-screen { display: flex !important; background: #140820; }
-            body:not(.overlay) #piano-scroll-wrapper { visibility: hidden; }
-
-            body.entered:not(.overlay) #start-screen h1 { display: none }
-            body.entered:not(.overlay) #bubbles { display: none }
-            body.entered:not(.overlay) #turn-msg { display: block }
+            .key.oct3 { display: none !important; }
+            /* הרוחב לא נקבע כאן. שבעת הקלידים שנשארו מתרחבים לבד
+               וממלאים את המסך, כי flex-grow כבר עושה את זה. */
+            #piano-container { min-width: 100vw; }
+            body.entered:not(.overlay) #start-screen { display: none !important; }
         }
 
         /* ---------- בועות הכניסה ---------- */
@@ -116,7 +118,10 @@
         #intro.on { display: block }
         #intro.vis { opacity: 1 }
         #intro.out { opacity: 0; transition: opacity .7s ease }
-        @media (orientation: portrait) { #intro { display: none !important } }
+        /* לאורך הסרטון מצולם לרוחב, ולכן cover היה חותך לו את הצדדים.
+           contain מראה את כל הפריים עם שוליים שחורים. קודם הוא פשוט
+           לא נחשף לאורך, וילד שלא סובב לא ראה אותו בכלל. */
+        @media (orientation: portrait) { #intro { object-fit: contain } }
 
         /* בנגיעה מסך הכניסה כולו נמסך אל ההנפשה. הבועות ממשיכות לרחף
            בזמן הדהייה, ולכן המעבר רציף ולא נראה כמו חיתוך. */
@@ -277,7 +282,7 @@
        ואם הוא לא יוצא לדרך בזמן סביר פשוט מדלגים. */
     function playIntro(){
         const v = document.getElementById('intro');
-        if (!v || !window.matchMedia('(orientation: landscape)').matches) return;
+        if (!v) return;
 
         introLive = true;
         const snd = document.getElementById('intro-snd');
@@ -414,7 +419,6 @@
            הסיבוב במקום הבועות, כדי שהנגיעה לא תלך לאיבוד. הפסנתר
            והסרטון מחכים לסיבוב, כי לאורך שניהם לא נראים. */
         document.body.classList.add('entered');
-        if (!landscape.matches) return;
         if (startScreen.classList.contains('pop')) return;
         startScreen.classList.add('pop');
         setTimeout(function(){ startScreen.style.display = 'none'; }, 700);
@@ -452,7 +456,7 @@
             const isBlack = note.includes('#');
             const fullNote = note + octave;
             const key = document.createElement('div');
-            key.className = `key ${isBlack ? 'black-key' : 'white-key'}`;
+            key.className = `key ${isBlack ? 'black-key' : 'white-key'} oct${octave}`;
             key.dataset.note = fullNote;
 
             if (!isBlack) {
