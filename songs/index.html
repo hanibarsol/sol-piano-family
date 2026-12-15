@@ -53,7 +53,8 @@
   }
   .card .nm{ font-size:clamp(14px,3.8dvh,19px); font-weight:900; line-height:1.25 }
   .card .who{ display:flex; gap:3px; justify-content:center; flex-wrap:wrap }
-  .card .who img{ width:clamp(20px,5.4dvh,30px); height:clamp(20px,5.4dvh,30px); border-radius:50% }
+  .card .who .badge{ width:clamp(22px,5.8dvh,32px); height:clamp(22px,5.8dvh,32px);
+    display:block; flex:0 0 auto }
   .card .hint{ font-size:clamp(10px,2.6dvh,12.5px); color:var(--dim); line-height:1.45 }
 
   /* ---------- רצועה עליונה בתוך שיר ---------- */
@@ -80,7 +81,7 @@
   #lane{
     flex:0 0 auto; position:relative; overflow:hidden;
     height:44dvh; height:44vh;
-    background:radial-gradient(120% 140% at 50% 0%,#2a1f4d 0%,#160c26 75%);
+    background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.34)),#1d1136;
     direction:ltr;
   }
   @supports (height:1dvh){ #lane{ height:44dvh } }
@@ -88,21 +89,27 @@
   /* החמשה */
   #staffScroll{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden }
   #staffInner{ position:relative; height:100%; min-width:100% }
-  .sline{ position:absolute; left:0; right:0; height:2px; background:#6a5a9a; opacity:.85 }
-  .ledger{ position:absolute; height:2px; background:#6a5a9a; opacity:.85 }
   .snote{
     position:absolute; transform:translate(-50%,-50%);
     display:flex; align-items:center; justify-content:center;
   }
-  .snote img{ width:100%; height:100%; display:block; border-radius:50%;
-    filter:drop-shadow(0 2px 5px rgba(0,0,0,.55)) }
+  /* התג: עיגול עם מסגרת כהה והילה לבנה, והדמות השלמה בתוכו.
+     contain ולא cover, כי cover חותך לתוך השוליים השקופים של הדמות
+     בכל פעם אחרת, וזה נקרא כרעידה. זה בדיוק מה שכתוב בשיעור. */
+  .badge{
+    width:100%; height:100%; border-radius:50%; overflow:hidden;
+    border:2px solid rgba(0,0,0,.85); background:#333;
+    box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 10px 2px rgba(255,255,255,.55);
+  }
+  .badge img{ width:100%; height:100%; object-fit:contain; display:block }
   .snote .ring{
-    position:absolute; inset:-9%; border-radius:50%;
+    position:absolute; inset:-14%; border-radius:50%;
     border:3px solid transparent; box-sizing:border-box;
   }
   .snote.now .ring{ border-color:var(--orange); animation:pulse 1.1s ease-in-out infinite }
-  .snote.done{ opacity:.42 }
-  .snote.done .ring{ border-color:#6ad38a }
+  /* תו שנוגן נכון נדלק בטורקיז ונשאר דלוק, כדי לראות את ההתקדמות */
+  .snote.done .badge{ border-color:#6FD6C9;
+    box-shadow:0 0 12px 4px rgba(111,214,201,.9) }
   @keyframes pulse{ 0%,100%{transform:scale(1)} 50%{transform:scale(1.11)} }
   .snote .water{ position:absolute; left:0; right:0; bottom:0; border-radius:0 0 999px 999px;
     background:rgba(90,200,255,.55); pointer-events:none }
@@ -110,13 +117,15 @@
   /* הנפילה */
   #fallWrap{ position:absolute; inset:0; display:none }
   #fallWrap.on{ display:block }
-  #hitline{ position:absolute; left:0; right:0; bottom:13%; height:4px;
-    background:linear-gradient(90deg,rgba(106,211,138,0),#6ad38a,rgba(106,211,138,0)); }
+  #hitline{ position:absolute; left:0; right:0; bottom:0; height:4px; border-radius:2px;
+    background:linear-gradient(90deg,#29c98f,#baf7d9,#29c98f);
+    box-shadow:0 0 9px rgba(41,201,143,.8), inset 0 0 2px rgba(255,255,255,.6); }
   .fnote{ position:absolute; transform:translate(-50%,-50%); }
-  .fnote img{ width:100%; height:100%; display:block; border-radius:50%;
-    filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)) }
-  .fnote.hit img{ outline:3px solid #6ad38a; outline-offset:1px }
-  .fnote.miss img{ opacity:.35 }
+  .fnote.hit{ animation:pop .3s ease-out forwards }
+  @keyframes pop{ 0%{transform:translate(-50%,-50%) scale(1)}
+    40%{transform:translate(-50%,-50%) scale(1.3)}
+    100%{transform:translate(-50%,-50%) scale(.2); opacity:0} }
+  .fnote.miss .badge{ opacity:.3 }
 
   #tip{
     position:absolute; left:50%; top:8%; transform:translateX(-50%);
@@ -211,15 +220,21 @@
   "use strict";
 
   var PIANO = "https://hanibarsol.github.io/sol-virtualpiano/";
-  /* הפנים הן ראשי הדמויות שכבר חתוכים במוקאפ. סי היא דלת ואין לה פנים,
-     ולכן בשיר שמשתמש בה מוצגת תמונת הדלת המלאה מהפסנתר. */
-  var FACE = {
-    do:"../faces/do-v2.png", re:"../faces/re-v2.png", mi:"../faces/mi-v2.png",
-    fa:"../faces/fa-v2.png", sol:"../faces/sol-v2.png", la:"../faces/la-v2.png",
-    si: PIANO + "%D7%A1%D7%99.png"
-  };
-  var LETTER = { do:"C", re:"D", mi:"E", fa:"F", sol:"G", la:"A", si:"B" };
+  /* הדמות תמיד שלמה. הראשים החתוכים שבתיקיית faces נבנו לבועות של מסך
+     הכניסה, ודמות קטועה לא מופיעה בשום מקום בפלטפורמה. */
   var HEB    = { do:"דו", re:"רה", mi:"מי", fa:"פה", sol:"סול", la:"לה", si:"סי" };
+  function charSrc(syl){ return PIANO + encodeURIComponent(HEB[syl]) + ".png"; }
+  /* שבע הדמויות נטענות מראש, בזמן שמסך הבחירה פתוח. בלי זה השורה
+     נפתחת כעיגולים ריקים עד שכל תמונה מגיעה, וילד רואה שורה ריקה. */
+  var PRELOAD = [];
+  (function(){
+    for (var k in HEB){
+      var im = new Image();
+      im.src = charSrc(k);
+      PRELOAD.push(im);
+    }
+  })();
+  var LETTER = { do:"C", re:"D", mi:"E", fa:"F", sol:"G", la:"A", si:"B" };
   /* צעדים מעל דו, בשביל הגובה על החמשה */
   var STEP   = { do:0, re:1, mi:2, fa:3, sol:4, la:5, si:6 };
 
@@ -325,7 +340,7 @@
   });
 
   /* ---------------- מצב ---------------- */
-  var song = null, idx = 0, mode = "solo";
+  var song = null, idx = 0, mode = "solo", started = false;
   var correctBy = {}, totalBy = {};
   var holdT0 = 0, holdIdx = -1, holdRaf = 0;
   var HOLD_MS = 1100, HOLD_OK = 0.9;
@@ -342,40 +357,34 @@
   var noteEls = [];
 
   function faceImg(syl){
+    var b = document.createElement("div");
+    b.className = "badge";
     var im = document.createElement("img");
-    im.alt = HEB[syl]; im.draggable = false; im.src = FACE[syl];
-    return im;
+    im.alt = HEB[syl]; im.draggable = false; im.src = charSrc(syl);
+    b.appendChild(im);
+    return b;
   }
 
   /* ---------------- החמשה ---------------- */
+  /* שורה אחת, בלי חמשה ובלי גובה שמייצג צליל, וזה מכוון.
+     חני כתבה את הסיבה בקוד של השיעור שלה: כשתו חייב לשבת בגובה הצליל
+     שלו, טווח הצלילים אוכל את כל הרצועה ולדמות נשאר שליש ממנה, כ-25
+     פיקסלים, שילד בן ארבע לא רואה ובוודאי לא מצליח להחזיק. בשורה אחת
+     הדמות מקבלת כמעט את כל הגובה. הגובה שמייצג צליל חי במצב הנפילה,
+     שם כל דמות יורדת מעל הקליד שלה. */
+  var D_HOLD = 84, D_TAP = 64;
   function drawStaff(){
     staffInner.innerHTML = "";
     noteEls = [];
     var H = lane.clientHeight || 160;
-    /* חמישה קווים בחצי התחתון, כדי שדו שמתחת לחמשה עדיין ייכנס */
-    var gap = Math.max(13, Math.min(30, H * 0.125));
-    var bottomLine = H * 0.76;              /* הקו התחתון, מי */
-    for (var i = 0; i < 5; i++){
-      var ln = document.createElement("div");
-      ln.className = "sline";
-      ln.style.top = (bottomLine - i * gap) + "px";
-      staffInner.appendChild(ln);
-    }
-    var d = Math.round(gap * 1.3);
-    var spacing = Math.round(d * 1.5);
+    var scale = Math.min(1, (H - 16) / D_HOLD);
+    var spacing = Math.round(D_HOLD * scale * 1.28);
     staffInner.style.width = (song.notes.length * spacing + spacing * 1.2) + "px";
 
     song.notes.forEach(function(n, i){
-      var y = bottomLine - (STEP[n.syl] - STEP.mi) * (gap / 2);
+      var d = Math.round((n.hold ? D_HOLD : D_TAP) * scale);
+      var y = H / 2;
       var x = spacing * 0.75 + i * spacing;
-      if (n.syl === "do"){
-        var lg = document.createElement("div");
-        lg.className = "ledger";
-        lg.style.top = y + "px";
-        lg.style.left = (x - d * 0.42) + "px";
-        lg.style.width = (d * 0.84) + "px";
-        staffInner.appendChild(lg);
-      }
       var el = document.createElement("div");
       el.className = "snote";
       el.style.left = x + "px"; el.style.top = y + "px";
@@ -397,7 +406,7 @@
   function markStaff(){
     noteEls.forEach(function(el, i){
       el.classList.toggle("done", i < idx);
-      el.classList.toggle("now", i === idx && mode === "solo");
+      el.classList.toggle("now", i === idx && mode === "solo" && !started);
     });
     var cur = noteEls[idx];
     if (cur && mode === "solo"){
@@ -408,7 +417,7 @@
 
   /* ---------------- נפילה ---------------- */
   var BEAT = 1150, LEAD = 2;            /* אלפיות לפעמה, וכמה פעמות של ירידה */
-  var fallNotes = [], fallT0 = 0, fallRaf = 0, playing = false;
+  var fallNotes = [], fallT0 = 0, fallRaf = 0, playing = false, fallD = 34;
 
   function songPlan(){
     var t = 0, out = [];
@@ -423,8 +432,10 @@
     stopFall();
     fallNotes = songPlan();
     fallWrap.querySelectorAll(".fnote").forEach(function(e){ e.remove(); });
-    var H = lane.clientHeight || 160;
-    var d = Math.max(26, Math.min(56, H * 0.3));
+    var k0 = keyByNote["C4"];
+    var kw = k0 ? k0.getBoundingClientRect().width : 56;
+    var d = Math.max(22, Math.round(kw * 0.6));
+    fallD = d;
     fallNotes.forEach(function(f){
       var el = document.createElement("div");
       el.className = "fnote";
@@ -473,7 +484,8 @@
   function stepFall(now){
     if (!playing) return;
     var H = lane.clientHeight || 160;
-    var hit = H * 0.87;
+    /* הדמות נוגעת בקו בתחתית שלה ולא במרכזה, כדי שתישאר שלמה ברגע הלחיצה */
+    var hit = H - fallD / 2;
     var t = now - fallT0;
     fallNotes.forEach(function(f){
       var due = f.at + LEAD * BEAT;
@@ -549,6 +561,7 @@
   }
 
   function complete(i, k){
+    started = true;
     good(song.notes[i].note, k);
     idx = i + 1;
     markStaff();
@@ -607,7 +620,7 @@
     fallWrap.classList.toggle("on", m === "fall");
     staffScroll.style.display = (m === "solo") ? "" : "none";
     if (!song) return;
-    idx = 0;
+    idx = 0; started = false;
     correctBy = {};
     Object.keys(fillByNote).forEach(function(n){ fillByNote[n].style.height = "0"; });
     countEl.textContent = scoreText();
@@ -638,7 +651,7 @@
     var seen = [];
     s.notes.forEach(function(n){ if (seen.indexOf(n.syl) < 0) seen.push(n.syl); });
     var who = seen.map(function(x){
-      return '<img src="' + FACE[x] + '" alt="' + HEB[x] + '">';
+      return '<span class="badge"><img src="' + charSrc(x) + '" alt="' + HEB[x] + '"></span>';
     }).join("");
     b.innerHTML = '<span class="lvl">' + s.lvl + '</span>' +
                   '<span class="nm">' + s.name + '</span>' +
