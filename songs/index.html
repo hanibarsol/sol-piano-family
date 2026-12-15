@@ -113,7 +113,7 @@
   #lane{
     flex:0 0 auto; position:relative; overflow:hidden;
     height:var(--lane-h,120px);
-    width:100%; margin:auto 0 6px; display:flex;
+    width:var(--piano-w,100%); margin:auto auto 6px; display:flex;
     border-radius:8px 8px 0 0;
     background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.32)),#1d1136;
     direction:ltr;
@@ -181,7 +181,8 @@
   /* הפסנתר ממלא את רוחב המסך. ניסיתי פרופורציה קבועה של קליד
      ובמסך רחב ונמוך היא הופכת את הפסנתר לאי קטן באמצע. */
   #pianoWrap{
-    flex:0 0 auto; display:flex; width:100%; background:#000;
+    flex:0 0 auto; display:flex; width:var(--piano-w,100%); margin:0 auto;
+    background:#000;
     height:var(--key-h,200px);
   }
   .piano{ display:flex; position:relative; direction:ltr; height:100%; width:100% }
@@ -334,7 +335,9 @@
       "F4":"f4.mp3","F#4":"fd4.mp3","G4":"g4.mp3","G#4":"gd4.mp3","A4":"a4.mp3","A#4":"ad4.mp3","B4":"b4.mp3"
     },
     baseUrl: PIANO + "sound3/",
-    release: 1
+    /* קצת סאסטיין. ב-1 הצליל נגמר מיד והשיר נשמע שטוח. הפסנתר
+       עצמו יושב על 4, וזה ביניים, כדי שתווים שכנים לא יצטרמו. */
+    release: 2.2
   }).toDestination();
   sampler.polyphony = 12;
 
@@ -346,7 +349,11 @@
     var availH = Math.max(160, window.innerHeight - barH - 10);
     var availW = window.innerWidth;
 
-    var whiteW = Math.floor(availW / 7);
+    /* לרוחב הקלידים לא נמתחים על כל הרוחב. פסנתר שממלא מסך רחב
+       נותן קליד עצום ושטוח, ושמונים וארבעה אחוז נותנים קליד בפרופורציה
+       סבירה יותר. לאורך אין רוחב לבזבז. */
+    var wide = availW > availH;
+    var whiteW = Math.floor((wide ? availW * 0.84 : availW) / 7);
     /* הקליד לא ארוך מפי 3.4 מרוחבו ולא גבוה מ-62 אחוז מהמסך, והרצועה
        לוקחת את כל מה שנשאר, עד 320. ככה אין חצי מסך ריק מצד אחד,
        ואין רצועה כל כך נמוכה ששתי דמויות בדרך נדבקות זו לזו. */
@@ -356,6 +363,7 @@
 
     var r = document.documentElement.style;
     r.setProperty("--white-w", whiteW + "px");
+    r.setProperty("--piano-w", (whiteW * 7) + "px");
     r.setProperty("--black-w", Math.round(whiteW * 0.495) + "px");
     r.setProperty("--key-h", keyH + "px");
     r.setProperty("--lane-h", laneH + "px");
