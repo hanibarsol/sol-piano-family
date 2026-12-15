@@ -155,10 +155,10 @@
   .piano{ display:flex; position:relative; direction:ltr; height:100%; width:100%; min-width:100% }
   .key{ position:relative; border:1px solid #000; box-sizing:border-box;
     display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
-  .white-key{ flex:1 0 auto; width:7.14%; height:100%; background:#fff; z-index:1;
+  .white-key{ flex:1 0 auto; width:14.28%; height:100%; background:#fff; z-index:1;
     border-radius:0 0 10px 10px; }
-  .black-key{ width:4.5%; height:50%; background:#333; z-index:2;
-    margin-left:-2.25%; margin-right:-2.25%; border-radius:0 0 6px 6px; }
+  .black-key{ width:9%; height:50%; background:#333; z-index:2;
+    margin-left:-4.5%; margin-right:-4.5%; border-radius:0 0 6px 6px; }
   .key.active{ background:#ffeb3b !important }
   .key .fill{ position:absolute; left:0; right:0; bottom:0; height:0;
     background:linear-gradient(180deg,rgba(90,200,255,.30),rgba(90,200,255,.62));
@@ -318,7 +318,11 @@
   var keyByNote = {}, fillByNote = {};
   var held = {};
 
-  [3,4].forEach(function(oct){
+  /* אוקטבה אחת, וזו החלטה ולא קיצור. בשתי אוקטבות יש שני קלידים
+     לכל דמות, הילד לוחץ על הראשון שהוא מוצא ושום דבר לא קורה.
+     חני כתבה את אותו הדבר בקוד של השיעור שלה: אוקטבה אחת שומרת על
+     המשוב של הקליד הנכון חד משמעי. שני השירים נכנסים בה. */
+  [4].forEach(function(oct){
     var w = 0;
     NOTES12.forEach(function(n){
       var black = n.indexOf("#") >= 0;
