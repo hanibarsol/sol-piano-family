@@ -174,7 +174,7 @@
 
 <div id="start-screen">
   <div id="bubbles"></div>
-  <h1>סובבו את הטלפון לרוחב<br>וגעו במסך כדי להתחיל 🎹</h1>
+  <h1>געו במסך כדי להתחיל 🎹</h1>
   <div id="turn-msg">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <rect x="8.2" y="2.4" width="7.6" height="13" rx="1.8" stroke="#FFC63F" stroke-width="1.8"/>
@@ -409,9 +409,13 @@
     let touched = false;
 
     function leaveStartScreen(){
-        if (!touched || !landscape.matches) return;
-        if (startScreen.classList.contains('pop')) return;
+        if (!touched) return;
+        /* הנגיעה נספרת גם לאורך. שם המסך נשאר פתוח ומראה את בקשת
+           הסיבוב במקום הבועות, כדי שהנגיעה לא תלך לאיבוד. הפסנתר
+           והסרטון מחכים לסיבוב, כי לאורך שניהם לא נראים. */
         document.body.classList.add('entered');
+        if (!landscape.matches) return;
+        if (startScreen.classList.contains('pop')) return;
         startScreen.classList.add('pop');
         setTimeout(function(){ startScreen.style.display = 'none'; }, 700);
         playIntro();
