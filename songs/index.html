@@ -78,13 +78,26 @@
     font-variant-numeric:tabular-nums; direction:ltr }
 
   /* ---------- אזור ההנחיה ---------- */
+  /* המידות מועתקות אחת לאחת מהשיעור של יונתן הקטן. הרצועה שם קצרה,
+     עד 150 פיקסלים, בערך פי שניים מרוחב קליד, והיא יושבת ממש מעל
+     הקלידים. חני כתבה שם את הסיבה: שהעיניים של הילד כמעט לא יצטרכו
+     לזוז בין מה שבא לבין איפה ללחוץ. רצועה גבוהה משאירה ריק,
+     והדמויות נראות בו קטנות ומרחפות. */
   #lane{
     flex:0 0 auto; position:relative; overflow:hidden;
-    height:44dvh; height:44vh;
-    background:linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.34)),#1d1136;
+    height:var(--lane-h,120px);
+    width:100%; margin:auto 0 6px; display:flex;
+    border-radius:8px 8px 0 0;
+    background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.32)),#1d1136;
     direction:ltr;
   }
-  @supports (height:1dvh){ #lane{ height:44dvh } }
+  /* עמודה לכל קליד לבן, ברוחב שלו בדיוק. הקו הדקיק הוא מה שהופך
+     את הרצועה למסלול במקום לשטח ריק. */
+  .lane-col{
+    position:relative; width:var(--white-w,60px); height:100%;
+    border-right:1px solid rgba(255,255,255,.05);
+  }
+  .lane-col:last-child{ border-right:none }
 
   /* ---------------- לאורך ---------------- */
   #turn-screen{ display:none }
@@ -143,7 +156,9 @@
   .fnote.miss .badge{ opacity:.3 }
 
   #tip{
-    position:absolute; left:50%; top:8%; transform:translateX(-50%);
+    position:fixed; left:50%; z-index:30;
+    top:calc(env(safe-area-inset-top,0px) + 52px);
+    transform:translateX(-50%);
     background:rgba(13,9,30,.82); border:1.5px solid #4b3a85; border-radius:999px;
     padding:4px 13px; font-size:clamp(10px,2.6dvh,13px); color:var(--dim);
     white-space:nowrap; pointer-events:none; transition:opacity .4s ease;
@@ -151,14 +166,22 @@
   #tip.gone{ opacity:0 }
 
   /* ---------- הפסנתר ---------- */
-  #pianoWrap{ flex:1 1 auto; overflow-x:auto; overflow-y:hidden; background:#000; display:flex }
-  .piano{ display:flex; position:relative; direction:ltr; height:100%; width:100%; min-width:100% }
+  /* הפסנתר ממלא את רוחב המסך. ניסיתי פרופורציה קבועה של קליד
+     ובמסך רחב ונמוך היא הופכת את הפסנתר לאי קטן באמצע. */
+  #pianoWrap{
+    flex:1 1 auto; display:flex; width:100%; background:#000;
+    /* תקרה לגובה הקליד, פי 3.2 מרוחבו כמו בשיעור. בלעדיה הקליד
+       נמתח לכל מה שנשאר ויוצא רצועה ארוכה שלא נראית כמו קליד. */
+    max-height:calc(var(--white-w,60px) * 3.2);
+  }
+  .piano{ display:flex; position:relative; direction:ltr; height:100%; width:100% }
   .key{ position:relative; border:1px solid #000; box-sizing:border-box;
     display:flex; flex-direction:column; justify-content:flex-end; align-items:center; }
-  .white-key{ flex:1 0 auto; width:14.28%; height:100%; background:#fff; z-index:1;
+  .white-key{ flex:1 0 auto; width:var(--white-w,60px); height:100%; background:#fff; z-index:1;
     border-radius:0 0 10px 10px; }
-  .black-key{ width:9%; height:50%; background:#333; z-index:2;
-    margin-left:-4.5%; margin-right:-4.5%; border-radius:0 0 6px 6px; }
+  .black-key{ flex:0 0 auto; width:var(--black-w,30px); height:50%; background:#333; z-index:2;
+    margin-left:calc(var(--black-w,30px) / -2); margin-right:calc(var(--black-w,30px) / -2);
+    border-radius:0 0 6px 6px; }
   .key.active{ background:#ffeb3b !important }
   .key .fill{ position:absolute; left:0; right:0; bottom:0; height:0;
     background:linear-gradient(180deg,rgba(90,200,255,.30),rgba(90,200,255,.62));
@@ -221,8 +244,8 @@
 <div id="lane">
   <div id="staffScroll"><div id="staffInner"></div></div>
   <div id="fallWrap"><div id="hitline"></div></div>
-  <div id="tip"></div>
 </div>
+<div id="tip"></div>
 
 <div id="pianoWrap"><div class="piano" id="piano"></div></div>
 
@@ -310,11 +333,45 @@
   }).toDestination();
   sampler.polyphony = 12;
 
+  /* החישוב מועתק מהשיעור: גובה קליד פי 3.2 מרוחבו, הפסנתר מקבל עד
+     55 אחוז מהגובה הפנוי, והרצועה פי 2.1 מרוחב קליד, בין 55 ל-150. */
+  function layout(){
+    var bar = document.getElementById("bar");
+    var barH = bar ? bar.getBoundingClientRect().height : 44;
+    var availH = Math.max(160, window.innerHeight - barH - 10);
+    var availW = window.innerWidth;
+
+    var whiteW = Math.floor(availW / 7);
+    /* הרצועה קצרה, כמו בשיעור, אבל לא קצרה מכדי להכיל שתי דמויות
+       בדרך. מעל זה נפתח הריק שחני ראתה. */
+    var laneH = Math.max(90, Math.min(170, Math.round(whiteW * 1.6)));
+    laneH = Math.min(laneH, Math.round(availH * 0.45));
+
+    var r = document.documentElement.style;
+    r.setProperty("--white-w", whiteW + "px");
+    r.setProperty("--black-w", Math.round(whiteW * 0.495) + "px");
+    r.setProperty("--lane-h", laneH + "px");
+  }
+  layout();
+
+  /* עמודה לכל קליד לבן, ברוחב שלו, כדי שהדמות שיורדת תהיה במסלול. */
+  (function(){
+    var lane = document.getElementById("lane");
+    for (var i = 0; i < 7; i++){
+      var c = document.createElement("div");
+      c.className = "lane-col";
+      lane.insertBefore(c, lane.firstChild);
+    }
+  })();
+
   var NOTES12 = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
   var WHITE_SYL = ["do","re","mi","fa","sol","la","si"];
   var pianoEl = document.getElementById("piano");
   var keyByNote = {}, fillByNote = {};
   var held = {};
+  /* תו ארוך: נגיעה אחת קצרה, והצליל ממשיך לצלצל בעצמו עד הזמן הזה.
+     כך השיר יוצא נכון באוזן בלי לבקש מילד בן שש להחזיק אצבע. */
+  var ringUntil = {}, ringT = {};
 
   /* אוקטבה אחת, וזו החלטה ולא קיצור. בשתי אוקטבות יש שני קלידים
      לכל דמות, הילד לוחץ על הראשון שהוא מוצא ושום דבר לא קורה.
@@ -349,6 +406,10 @@
         if (held[full]) return;
         held[full] = 1;
         k.classList.add("active");
+        /* אם הצליל הקודם עוד מצלצל לבד, לבטל את השחרור שמחכה לו,
+           אחרת הוא יקטע את הצליל החדש באמצע. */
+        if (ringT[full]){ clearTimeout(ringT[full]); ringT[full] = 0; }
+        ringUntil[full] = 0;
         try{ sampler.triggerAttack(full); }catch(err){}
         press(full, k);
       }
@@ -357,7 +418,15 @@
         if (!held[full]) return;
         held[full] = 0;
         k.classList.remove("active");
-        try{ sampler.triggerRelease(full); }catch(err){}
+        var left = (ringUntil[full] || 0) - performance.now();
+        if (left > 0){
+          ringT[full] = setTimeout(function(){
+            ringT[full] = 0;
+            try{ sampler.triggerRelease(full); }catch(err){}
+          }, left);
+        } else {
+          try{ sampler.triggerRelease(full); }catch(err){}
+        }
         release(full);
       }
       k.addEventListener("touchstart", down, {passive:false});
@@ -467,7 +536,8 @@
     fallWrap.querySelectorAll(".fnote").forEach(function(e){ e.remove(); });
     var k0 = keyByNote["C4"];
     var kw = k0 ? k0.getBoundingClientRect().width : 56;
-    var d = Math.max(22, Math.round(kw * 0.6));
+    var laneH = lane.clientHeight || 120;
+    var d = Math.max(22, Math.round(Math.min(kw * 0.6, laneH * 0.42)));
     fallD = d;
     fallNotes.forEach(function(f){
       var el = document.createElement("div");
@@ -485,6 +555,11 @@
 
   function stopFall(){
     playing = false;
+    Object.keys(ringT).forEach(function(n){
+      if (ringT[n]){ clearTimeout(ringT[n]); ringT[n] = 0; }
+      ringUntil[n] = 0;
+      try{ sampler.triggerRelease(n); }catch(err){}
+    });
     if (fallRaf) cancelAnimationFrame(fallRaf);
     fallRaf = 0;
     clearTimeout(window.__endT);
@@ -560,6 +635,7 @@
       var f2 = fallNotes[best];
       f2.state = 1;
       f2.el.classList.add("hit");
+      if (f2.hold) ringUntil[note] = performance.now() + BEAT * 2 * 0.86;
       good(note, k);
       idx = Math.max(idx, best + 1);
       countEl.textContent = scoreText();
@@ -698,6 +774,7 @@
   document.getElementById("again").addEventListener("click", function(){ setMode(mode); doneBox.classList.remove("on"); });
 
   window.addEventListener("resize", function(){
+    layout();
     if (song && mode === "solo") drawStaff();
   });
 
