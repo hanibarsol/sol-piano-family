@@ -784,10 +784,11 @@
     var who = seen.map(function(x){
       return '<span class="badge"><img src="' + charSrc(x) + '" alt="' + HEB[x] + '"></span>';
     }).join("");
+    /* בלי שורת הסבר מתחת לשם. ניתוח כמו "חמישה תווים ברצף" הוא
+       שפה של מבוגר, וילד לא קורא אותו. השם והדמויות מספיקים. */
     b.innerHTML = '<span class="lvl">' + s.lvl + '</span>' +
                   '<span class="nm">' + s.name + '</span>' +
-                  '<span class="who">' + who + '</span>' +
-                  '<span class="hint">' + s.hint + '</span>';
+                  '<span class="who">' + who + '</span>';
     b.addEventListener("click", function(){ openSong(s); });
     cards.appendChild(b);
   });
