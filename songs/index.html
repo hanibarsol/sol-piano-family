@@ -21,13 +21,21 @@
     touch-action:manipulation;
   }
 
+  /* ---------- הסרטון ---------- */
+  #vid{ position:fixed; inset:0; z-index:60; background:#000; display:none }
+  #vid.on{ display:flex; flex-direction:column }
+  #vidBar{ flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    padding:7px 10px; background:#0d0918; direction:rtl }
+  #vidFrame{ flex:1 1 auto; width:100%; border:0; display:block }
+
   /* ---------- מסך בחירת שיר ---------- */
   #pick{
     position:absolute; inset:0; z-index:40; overflow-y:auto;
-    background:linear-gradient(180deg,#2a1f4d 0%,#140820 70%);
+    background:linear-gradient(180deg,var(--purple) 0%,#2A1338 72%);
     padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px))
             max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
     display:flex; flex-direction:column; gap:clamp(8px,2.6dvh,16px);
+    justify-content:center;
   }
   #pick.gone{display:none}
   #pick h1{
@@ -35,27 +43,44 @@
     font-size:clamp(17px,5.2dvh,26px);
   }
   #pick .lead{ margin:0; text-align:center; color:var(--dim); font-size:clamp(12px,3.2dvh,15px) }
-  .cards{ display:flex; gap:clamp(8px,2.4dvh,14px); justify-content:center; flex-wrap:wrap }
+  /* stretch כדי ששלוש הרובריקות יהיו באותו גובה. לסרטון אין שורת
+     דמויות, ובלי זה הוא יוצא נמוך מהשניים ונראה כמו טעות. */
+  .cards{ display:flex; gap:clamp(8px,2.4dvh,14px); justify-content:center;
+    align-items:stretch; flex-wrap:wrap }
+  /* שלוש רובריקות בצבעי המותג בלבד: כחול לסרטון, טורקיז לשיר
+     הראשון, כתום לשני. לכל צבע תפקיד אחד בדף. */
   .card{
-    flex:1 1 180px; max-width:260px; min-width:150px;
-    background:linear-gradient(180deg,#36285f,#241a44);
-    border:2px solid #4b3a85; border-radius:18px;
-    padding:clamp(9px,2.4dvh,15px);
-    display:flex; flex-direction:column; gap:7px; align-items:center;
-    cursor:pointer; color:inherit; font:inherit; text-align:center;
+    flex:1 1 190px; max-width:250px; min-width:160px;
+    border:none; border-radius:22px;
+    padding:clamp(11px,2.8dvh,18px) clamp(9px,2.2dvh,14px);
+    display:flex; flex-direction:column; gap:9px; align-items:center;
+    justify-content:center;
+    cursor:pointer; color:#fff; font:inherit; text-align:center;
+    box-shadow:0 6px 0 0 rgba(0,0,0,.32), 0 10px 22px rgba(0,0,0,.34);
+    transition:transform .12s ease;
   }
+  .card.c-vid{ background:linear-gradient(180deg,#5B8AD6,var(--blue)) }
+  .card.c-s1 { background:linear-gradient(180deg,#2FC3AC,var(--turq)) }
+  .card.c-s2 { background:linear-gradient(180deg,#FFC24A,var(--orange)); color:#3a2a05 }
+  .card .top{
+    width:clamp(46px,11dvh,64px); height:clamp(46px,11dvh,64px);
+    border-radius:50%; background:rgba(255,255,255,.22);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .card .top svg{ width:52%; height:52%; display:block }
   .card:active{ transform:translateY(2px) }
   .card:focus-visible{ outline:3px solid var(--orange); outline-offset:3px }
   .card .lvl{
     font-size:clamp(10px,2.6dvh,12px); font-weight:800; letter-spacing:.05em;
-    color:#3a2a05; background:linear-gradient(180deg,#FFD98A,var(--orange));
+    background:rgba(0,0,0,.22); color:inherit;
     border-radius:999px; padding:3px 11px;
   }
   .card .nm{ font-size:clamp(14px,3.8dvh,19px); font-weight:900; line-height:1.25 }
   .card .who{ display:flex; gap:3px; justify-content:center; flex-wrap:wrap }
   .card .who .badge{ width:clamp(22px,5.8dvh,32px); height:clamp(22px,5.8dvh,32px);
     display:block; flex:0 0 auto }
-  .card .hint{ font-size:clamp(10px,2.6dvh,12.5px); color:var(--dim); line-height:1.45 }
+  .card .hint{ font-size:clamp(10px,2.6dvh,12.5px); opacity:.88; line-height:1.45 }
 
   /* ---------- רצועה עליונה בתוך שיר ---------- */
   #bar{
@@ -98,21 +123,6 @@
     border-right:1px solid rgba(255,255,255,.05);
   }
   .lane-col:last-child{ border-right:none }
-
-  /* ---------------- לאורך ---------------- */
-  #turn-screen{ display:none }
-  @media (orientation: portrait){
-    #turn-screen{
-      display:flex; position:fixed; inset:0; z-index:90;
-      align-items:center; justify-content:center; background:#140820;
-    }
-    body > :not(#turn-screen){ visibility:hidden }
-  }
-  #turn-msg{
-    margin:0; padding:0 24px; text-align:center; color:#fff;
-    font-size:24px; line-height:1.7; font-weight:700;
-  }
-  #turn-msg svg{ width:54px; height:54px; display:block; margin:0 auto 18px }
 
   /* החמשה */
   #staffScroll{ position:absolute; inset:0; overflow-x:auto; overflow-y:hidden }
@@ -170,9 +180,12 @@
      ובמסך רחב ונמוך היא הופכת את הפסנתר לאי קטן באמצע. */
   #pianoWrap{
     flex:1 1 auto; display:flex; width:100%; background:#000;
-    /* תקרה לגובה הקליד, פי 3.2 מרוחבו כמו בשיעור. בלעדיה הקליד
-       נמתח לכל מה שנשאר ויוצא רצועה ארוכה שלא נראית כמו קליד. */
-    max-height:calc(var(--white-w,60px) * 3.2);
+  }
+  /* תקרה לגובה הקליד, פי 3.2 מרוחבו כמו בשיעור, אבל רק לרוחב.
+     לאורך הקליד ארוך וממלא את המסך, בדיוק כמו בפסנתר עצמו, ובלי
+     זה נשאר חצי מסך ריק מעל הקלידים. */
+  @media (orientation: landscape){
+    #pianoWrap{ max-height:calc(var(--white-w,60px) * 3.2) }
   }
   .piano{ display:flex; position:relative; direction:ltr; height:100%; width:100% }
   .key{ position:relative; border:1px solid #000; box-sizing:border-box;
@@ -220,17 +233,7 @@
 </head>
 <body>
 
-<!-- לאורך דף השירים נחתך, בדיוק כמו הפסנתר. ההודעה והאייקון
-     מועתקים מהפסנתר מילה במילה, כדי שהילד יראה את אותו הדבר. -->
-<div id="turn-screen">
-  <div id="turn-msg">
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="8.2" y="2.4" width="7.6" height="13" rx="1.8" stroke="#FFC63F" stroke-width="1.8"/>
-      <path d="M4.2 17.6a9 9 0 0 0 15.6 0" stroke="#FFC63F" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M17.4 17.6h2.6V15" stroke="#FFC63F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    סובבו את הנייד לרוחב<br>והשירים חוזרים
-  </div>
+
 </div>
 
 
@@ -259,9 +262,14 @@
 </div>
 
 <div id="pick">
-  <h1>בואו לנגן שיר</h1>
-  <p class="lead">בחרו שיר. הדמויות יורדות אחת אחרי השנייה, וגעו בקליד כשהדמות מגיעה לקו.</p>
+  <h1>בואו נתחיל</h1>
+  <p class="lead">קודם הסוד הגדול, ואחר כך מנגנים.</p>
   <div class="cards" id="cards"></div>
+</div>
+
+<div id="vid">
+  <div id="vidBar"><button class="btn" id="vidBack" type="button">חזרה</button></div>
+  <iframe id="vidFrame" title="הסוד הגדול" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
@@ -753,9 +761,24 @@
   }
 
   var cards = document.getElementById("cards");
-  SONGS.forEach(function(s){
+  /* הרובריקה הראשונה היא הסרטון, והוא גם הסדר שחני ביקשה:
+     קודם הסוד הגדול, ואחר כך השירים. */
+  var VIDEO = "https://www.youtube-nocookie.com/embed/vUjIHSO2kzI?rel=0&playsinline=1&modestbranding=1";
+  (function(){
     var b = document.createElement("button");
-    b.type = "button"; b.className = "card";
+    b.type = "button"; b.className = "card c-vid";
+    b.innerHTML =
+      '<span class="top"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+      '<path d="M8.4 5.6 18.6 12 8.4 18.4V5.6Z" fill="#fff"/></svg></span>' +
+      '<span class="nm">הסוד הגדול</span>' +
+      '<span class="hint">סרטון קצר. כדאי להתחיל ממנו</span>';
+    b.addEventListener("click", openVideo);
+    cards.appendChild(b);
+  })();
+
+  SONGS.forEach(function(s, si){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "card c-s" + (si + 1);
     var seen = [];
     s.notes.forEach(function(n){ if (seen.indexOf(n.syl) < 0) seen.push(n.syl); });
     var who = seen.map(function(x){
@@ -767,6 +790,18 @@
                   '<span class="hint">' + s.hint + '</span>';
     b.addEventListener("click", function(){ openSong(s); });
     cards.appendChild(b);
+  });
+
+  var vidBox = document.getElementById("vid");
+  var vidFrame = document.getElementById("vidFrame");
+  function openVideo(){
+    if (vidFrame.src !== VIDEO) vidFrame.src = VIDEO;
+    vidBox.classList.add("on");
+  }
+  /* בסגירה הכתובת מתאפסת, אחרת הסרטון ממשיך להתנגן מאחורי הדף. */
+  document.getElementById("vidBack").addEventListener("click", function(){
+    vidBox.classList.remove("on");
+    vidFrame.src = "about:blank";
   });
 
   document.getElementById("toPick").addEventListener("click", showPick);
