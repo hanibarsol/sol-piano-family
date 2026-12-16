@@ -15,7 +15,7 @@
   *{box-sizing:border-box}
   html,body{height:100%}
   body{
-    margin:0; background:#2d1740; color:#fff; overflow:hidden;
+    margin:0; background:#122034; color:#fff; overflow:hidden;
     font-family:system-ui,"Segoe UI",Arial,sans-serif;
     user-select:none; -webkit-user-select:none;
     touch-action:manipulation; -webkit-tap-highlight-color:transparent;
@@ -23,7 +23,7 @@
 
   /* ---------- מסך פתיחה ---------- */
   #start{
-    position:fixed; inset:0; z-index:100; background:#2d1740;
+    position:fixed; inset:0; z-index:100; background:#122034;
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:18px; text-align:center;
     padding-left:max(16px,env(safe-area-inset-left,0px));
@@ -106,7 +106,7 @@
   /* סרטון הסיום: המשפחה הולכת יחד אל האור, אחרי שכולם נמצאו */
   #ending{
     position:fixed; inset:0; z-index:80; display:none;
-    background:#140820; opacity:0; transition:opacity .5s ease;
+    background:#0C1526; opacity:0; transition:opacity .5s ease;
     align-items:center; justify-content:center;
   }
   #ending.on{display:flex}
@@ -114,7 +114,7 @@
   #ending.out{opacity:0; transition:opacity .6s ease}
   #ending video{
     width:100%; height:100%; object-fit:contain; display:block;
-    background:#140820;
+    background:#0C1526;
   }
 
   /* ---------- סיום ---------- */

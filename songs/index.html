@@ -16,7 +16,7 @@
      והקלידים נחתכו בתחתית. */
   html,body{ height:100vh; height:100dvh; }
   body{
-    margin:0; background:#140820; color:var(--ink); overflow:hidden;
+    margin:0; background:#0C1526; color:var(--ink); overflow:hidden;
     font-family:system-ui,"Segoe UI",Arial,sans-serif;
     -webkit-tap-highlight-color:transparent;
     display:flex; flex-direction:column;
@@ -33,7 +33,7 @@
   /* ---------- מסך בחירת שיר ---------- */
   #pick{
     position:absolute; inset:0; z-index:40; overflow-y:auto;
-    background:linear-gradient(180deg,var(--purple) 0%,#2A1338 72%);
+    background:linear-gradient(180deg,#16263F 0%,#0C1526 72%);
     padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px))
             max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
     display:flex; flex-direction:column; gap:clamp(8px,2.6dvh,16px);
@@ -115,7 +115,7 @@
     height:var(--lane-h,120px);
     width:var(--piano-w,100%); margin:auto auto 6px; display:flex;
     border-radius:8px 8px 0 0;
-    background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.32)),#1d1136;
+    background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.32)),#152238;
     direction:ltr;
   }
   /* עמודה לכל קליד לבן, ברוחב שלו בדיוק. הקו הדקיק הוא מה שהופך
@@ -231,7 +231,7 @@
   /* דף חדש מתחיל בלי רשות להשמיע. נגיעה אחת פותחת את השמע,
      ורק אחריה השיר מתחיל לרוץ. */
   #gate{ position:absolute; inset:0; z-index:45; display:none;
-    background:linear-gradient(180deg,var(--purple) 0%,#2A1338 72%);
+    background:linear-gradient(180deg,#16263F 0%,#0C1526 72%);
     align-items:center; justify-content:center; text-align:center; padding:20px }
   #gate.on{ display:flex }
   #gate b{ display:block; font-size:clamp(18px,5dvh,28px); font-weight:900; margin-bottom:10px }
