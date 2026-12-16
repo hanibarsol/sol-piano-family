@@ -227,6 +227,15 @@
   @media (prefers-reduced-motion: reduce){
     .snote.now .ring{ animation:none } .key.good{ animation:none }
   }
+  /* ---------- שער כניסה לשיר שנפתח מהמסך הראשי ---------- */
+  /* דף חדש מתחיל בלי רשות להשמיע. נגיעה אחת פותחת את השמע,
+     ורק אחריה השיר מתחיל לרוץ. */
+  #gate{ position:absolute; inset:0; z-index:45; display:none;
+    background:linear-gradient(180deg,var(--purple) 0%,#2A1338 72%);
+    align-items:center; justify-content:center; text-align:center; padding:20px }
+  #gate.on{ display:flex }
+  #gate b{ display:block; font-size:clamp(18px,5dvh,28px); font-weight:900; margin-bottom:10px }
+  #gate span{ display:block; color:var(--dim); font-size:clamp(13px,3.2dvh,17px) }
 </style>
 </head>
 <body>
@@ -258,6 +267,8 @@
     <button class="go ghost" id="others" type="button">שיר אחר</button>
   </div>
 </div>
+
+<div id="gate"><div><b id="gateName"></b><span>געו במסך כדי להתחיל</span></div></div>
 
 <div id="pick">
   <h1>בואו נתחיל</h1>
@@ -816,8 +827,45 @@
     vidFrame.src = "about:blank";
   });
 
-  document.getElementById("toPick").addEventListener("click", showPick);
-  document.getElementById("others").addEventListener("click", showPick);
+  /* ---------------- כניסה ישירה לשיר ----------------
+     המסך הראשי שולח כתובת עם שם השיר, ואז הדף נפתח בשיר עצמו ולא
+     במסך בחירה. "חזרה" מחזיר למסך ששלח, ולכן אין צורך להכיר את
+     הכתובת שלו. */
+  var fromHome = false;
+  var gate = document.getElementById("gate");
+  (function(){
+    var m = /[?&]song=([^&#]+)/.exec(location.search);
+    if (!m) return;
+    var want = decodeURIComponent(m[1]);
+    var s = null;
+    SONGS.forEach(function(x){ if (x.id === want) s = x; });
+    if (!s) return;
+    fromHome = true;
+    document.getElementById("toPick").textContent = "חזרה";
+    document.getElementById("others").textContent = "חזרה";
+    pick.classList.add("gone");
+    document.getElementById("gateName").textContent = s.name;
+    gate.classList.add("on");
+    function enter(){
+      gate.removeEventListener("touchstart", enter);
+      gate.removeEventListener("mousedown", enter);
+      try{ Tone.start(); }catch(e){}
+      gate.classList.remove("on");
+      openSong(s);
+    }
+    gate.addEventListener("touchstart", enter, {passive:true});
+    gate.addEventListener("mousedown", enter);
+  })();
+
+  /* בלי מסך בחירה משלו: מי שהגיע מהמסך הראשי חוזר אליו. */
+  function goBack(){
+    if (!fromHome){ showPick(); return; }
+    if (history.length > 1){ history.back(); return; }
+    location.href = "../";
+  }
+
+  document.getElementById("toPick").addEventListener("click", goBack);
+  document.getElementById("others").addEventListener("click", goBack);
   document.getElementById("again").addEventListener("click", function(){ setMode(mode); doneBox.classList.remove("on"); });
 
   window.addEventListener("resize", function(){
