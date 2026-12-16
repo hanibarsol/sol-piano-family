@@ -138,7 +138,11 @@
      בכל פעם אחרת, וזה נקרא כרעידה. זה בדיוק מה שכתוב בשיעור. */
   .badge{
     width:100%; height:100%; border-radius:50%; overflow:hidden;
-    border:2px solid rgba(0,0,0,.85); background:#333;
+    border:2px solid rgba(0,0,0,.85);
+    /* פנים בהירות ולא #333 (16.12). לדמות יש צל אפור צרוב בקובץ,
+       והוא צויר לרקע בהיר. על פנים כהות הוא נקרא ככתם מלוכלך,
+       וזה בלט עוד יותר מאז שהגדלנו את הדמות היורדת. */
+    background:radial-gradient(circle at 50% 32%,#ffffff,#EDE6F4 78%);
     box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 10px 2px rgba(255,255,255,.55);
   }
   .badge img{ width:100%; height:100%; object-fit:contain; display:block }
