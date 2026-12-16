@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיצוב 7ב</title>
+<link rel="stylesheet" href="base.css?v=2">
+<style>
+  /* לכל שיר סימן מוזיקלי משלו: תו אחד לראשון, שני תווים מחוברים
+     לשני, כדי שהשניים לא ייראו תאומים. הרצועה קטנה יותר, וכל
+     הדמויות נכנסות בלי חיתוך. */
+  .top2{display:flex;gap:clamp(16px,4dvh,34px);justify-content:center;
+    width:100%;margin-bottom:clamp(4px,1.4dvh,10px)}
+  .top2 .led{width:clamp(86px,19dvh,124px);height:clamp(86px,19dvh,124px)}
+  .sect{display:flex;align-items:center;gap:9px;max-width:470px;margin:0 auto;width:100%;
+    color:var(--dim);font-size:clamp(11px,2.8dvh,14px);font-weight:800}
+  .sect::before,.sect::after{content:"";flex:1 1 auto;height:1px;background:rgba(255,255,255,.18)}
+  .song{display:flex;align-items:center;gap:clamp(8px,2dvh,13px);
+    max-width:470px;margin:0 auto;width:100%;text-align:right;
+    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+    border-radius:999px;padding:clamp(6px,1.5dvh,10px) clamp(9px,2dvh,14px)}
+  .song .led{width:clamp(44px,9.5dvh,60px);height:clamp(44px,9.5dvh,60px)}
+  .song .nm{font-size:clamp(12px,3dvh,16px);flex:0 0 auto;white-space:nowrap}
+  .strip{position:relative;display:flex;align-items:center;flex-wrap:nowrap;
+    gap:clamp(4px,1.1dvh,7px);margin-right:auto;padding:0 4px;min-width:0}
+  .strip::before{content:"";position:absolute;right:4px;left:4px;top:50%;height:2px;
+    background:rgba(255,255,255,.22);border-radius:2px}
+  .strip .badge{position:relative;width:clamp(15px,3.8dvh,19px);height:clamp(15px,3.8dvh,19px)}
+  @media (orientation:landscape){ .sect,.song{max-width:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>בואו נתחיל</h1>
+  <div class="top2">
+    <button type="button" class="ledbtn" data-video>
+      <span class="led g-vid"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 18.8 12 8.6 18.6V5.4Z" fill="#fff"/></svg></span>
+      <span class="nm">המשפחה של סול</span>
+    </button>
+    <a class="ledbtn" href="../index.html">
+      <span class="led g-pia"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#fff"/><g fill="#2b2b2b"><rect x="7.2" y="6" width="1.7" height="7"/><rect x="11" y="6" width="1.7" height="7"/><rect x="16.3" y="6" width="1.7" height="7"/></g><g stroke="#c9c9c9" stroke-width=".8"><line x1="6" y1="13" x2="6" y2="18"/><line x1="9.8" y1="13" x2="9.8" y2="18"/><line x1="13.6" y1="6" x2="13.6" y2="18"/><line x1="17.4" y1="13" x2="17.4" y2="18"/></g></svg></span>
+      <span class="nm">הפסנתר של סול</span>
+    </a>
+  </div>
+  <div class="sect">השירים</div>
+  <a class="song" href="../songs/">
+    <span class="led g-s1"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#fff"/></svg></span>
+    <span class="nm">יונתן הקטן</span>
+    <span class="strip who" data-who="סול,מי,פה,רה,דו"></span>
+  </a>
+  <a class="song" href="../songs/">
+    <span class="led g-s2"><svg viewBox="0 0 24 24" fill="#fff"><rect x="8.2" y="4.2" width="1.7" height="11.6"/><rect x="17.3" y="4.2" width="1.7" height="11.6"/><path d="M8.2 4.2h10.8v2.7H8.2z"/><circle cx="6.6" cy="16.4" r="2.8"/><circle cx="15.7" cy="16.4" r="2.8"/></svg></span>
+    <span class="nm">נצנץ כוכב קטן</span>
+    <span class="strip who" data-who="דו,סול,לה,פה,מי,רה"></span>
+  </a>
+</div>
+<div class="tag">עיצוב 7ב</div>
+<script src="base.js?v=2"></script>
+</body>
+</html>
