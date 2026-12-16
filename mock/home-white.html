@@ -93,6 +93,14 @@
   .led{ box-shadow:0 0 0 3px rgba(67,34,90,.10),
         0 0 18px 7px var(--glow,rgba(0,0,0,.3)),
         0 8px 16px rgba(67,34,90,.22) }
+
+  /* ---------- תיקון הכתם האפור (16.12) ----------
+     לדמויות של הפסנתר החי יש צל אפור צרוב בתוך הקובץ עצמו. על רקע
+     כהה הצל הזה נראה ככתם מלוכלך סביב הדמות. הפתרון: העיגול שמחזיק
+     דמות מקבל פנים בהירות, בדיוק מה שהצל צויר בשבילו. הטבעת והילה
+     נשארות כמו שהן. */
+  .led.ch{ background:radial-gradient(circle at 50% 32%,#ffffff,#EDE6F4 78%) }
+  .led.ch::after{ background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 42%) }
 </style>
 </head>
 <body>
@@ -113,12 +121,12 @@
 
   <div class="rows">
     <a class="row" href="../songs/?song=yonatan">
-      <span class="led g-s1"><img data-ch="סול" alt="סול"></span>
+      <span class="led ch g-s1"><img data-ch="סול" alt="סול"></span>
       <span class="nm">יונתן הקטן</span>
       <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
     </a>
     <a class="row" href="../songs/?song=twinkle">
-      <span class="led g-s2"><img data-ch="דו" alt="דו"></span>
+      <span class="led ch g-s2"><img data-ch="דו" alt="דו"></span>
       <span class="nm">נצנץ כוכב קטן</span>
       <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
     </a>
