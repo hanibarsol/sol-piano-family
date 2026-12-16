@@ -569,7 +569,10 @@
     var k0 = keyByNote["C4"];
     var kw = k0 ? k0.getBoundingClientRect().width : 56;
     var laneH = lane.clientHeight || 120;
-    var d = Math.max(22, Math.round(Math.min(kw * 0.6, laneH * 0.26)));
+    /* הדמות היורדת הוגדלה ב-16.12 לבקשתה: 0.72 מרוחב הקליד במקום 0.6,
+       ורבע מגובה הרצועה במקום 0.26. הרוחב הוא עדיין הגבול, כדי ששתי
+       דמויות בעמודות שכנות לא ייגעו. */
+    var d = Math.max(26, Math.round(Math.min(kw * 0.72, laneH * 0.3)));
     fallD = d;
     fallNotes.forEach(function(f){
       var el = document.createElement("div");
