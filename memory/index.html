@@ -129,10 +129,23 @@
   #again.show{ opacity:1; transform:translateX(-50%) scale(1); pointer-events:auto }
 
   /* ---------- כפתור המוזיקה ---------- */
+  /* כפתור הבית, במקום הקבוע שלו בפלטפורמה: עיגול טורקיז בפינה
+     השמאלית העליונה. כפתור המוזיקה זז ימינה כדי לפנות לו מקום. */
+  #home{
+    position:fixed; z-index:110;   /* מעל מסך הפתיחה של המשחק */
+    top:max(10px,env(safe-area-inset-top,0px));
+    left:max(10px,env(safe-area-inset-left,0px));
+    width:40px; height:40px; border-radius:50%; border:none; cursor:pointer;
+    background:#17A79B; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.45);
+    -webkit-tap-highlight-color:transparent;
+  }
+  #home svg{width:22px; height:22px; display:block}
   #mute{
     position:fixed; z-index:70;
     top:max(10px,env(safe-area-inset-top,0px));
-    left:max(10px,env(safe-area-inset-left,0px));
+    left:calc(max(10px,env(safe-area-inset-left,0px)) + 48px);
     width:40px; height:40px; border-radius:50%; border:none; cursor:pointer;
     background:rgba(20,8,32,.62); color:#fff;
     display:none; align-items:center; justify-content:center;
@@ -153,6 +166,13 @@
 </style>
 </head>
 <body>
+
+<a id="home" href="../" aria-label="המסך הראשי">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path d="M3.4 11.2 12 4l8.6 7.2" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M5.6 10.4V19a.8.8 0 0 0 .8.8h11.2a.8.8 0 0 0 .8-.8v-8.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</a>
 
 <div id="board" aria-label="משחק הזיכרון"></div>
 <button id="again">עוד פעם</button>
