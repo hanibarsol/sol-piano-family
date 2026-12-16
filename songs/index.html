@@ -272,6 +272,9 @@
   </div>
 </div>
 
+<!-- נגן הקול היחיד בדף. כל הקלטה נטענת לתוכו, לעולם לא נוצר נגן נוסף. -->
+<audio id="voice" preload="none" playsinline></audio>
+
 <div id="gate"><div><b id="gateName"></b><span>געו במסך כדי להתחיל</span></div></div>
 
 <div id="pick">
@@ -850,6 +853,8 @@
      המסך הראשי שולח כתובת עם שם השיר, ואז הדף נפתח בשיר עצמו ולא
      במסך בחירה. "חזרה" מחזיר למסך ששלח, ולכן אין צורך להכיר את
      הכתובת שלו. */
+  /* ההקלטה של חני בכניסה לכל שיר. קובץ אחד לשני השירים. */
+  var INTRO_VOICE = "../voice/intro-v1.mp3";
   var fromHome = false;
   var gate = document.getElementById("gate");
   (function(){
@@ -865,15 +870,33 @@
     pick.classList.add("gone");
     document.getElementById("gateName").textContent = s.name;
     gate.classList.add("on");
-    function enter(){
-      gate.removeEventListener("touchstart", enter);
-      gate.removeEventListener("mousedown", enter);
-      try{ Tone.start(); }catch(e){}
-      gate.classList.remove("on");
+    /* ההקלטה של הפתיחה. נגן אחד בלבד לכל הדף, בלי חימום מראש,
+       והנגינה מתחילה ב-click, כלומר בשחרור האצבע, כי ספארי מזכה
+       את השחרור ולא את הלחיצה. אם הקובץ חסר או שהנגינה נדחית,
+       השיר מתחיל מיד, בדיוק כמו קודם. */
+    var voice = document.getElementById("voice");
+    var startedSong = false;
+    function begin(){
+      if (startedSong) return;
+      startedSong = true;
+      gate.classList.remove("waiting");
       openSong(s);
     }
-    gate.addEventListener("touchstart", enter, {passive:true});
-    gate.addEventListener("mousedown", enter);
+    function enter(){
+      gate.removeEventListener("click", enter);
+      try{ Tone.start(); }catch(e){}
+      gate.classList.remove("on");
+      if (!voice){ begin(); return; }
+      voice.addEventListener("ended", begin);
+      voice.addEventListener("error", begin);
+      voice.src = INTRO_VOICE;
+      var p;
+      try{ p = voice.play(); }catch(e){ begin(); return; }
+      if (p && p.catch) p.catch(function(){ begin(); });
+      /* רשת ביטחון: אם משום מה לא מגיע ended, השיר מתחיל בכל זאת. */
+      setTimeout(begin, 22000);
+    }
+    gate.addEventListener("click", enter);
   })();
 
   /* בלי מסך בחירה משלו: מי שהגיע מהמסך הראשי חוזר אליו. */
