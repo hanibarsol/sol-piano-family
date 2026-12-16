@@ -14,7 +14,9 @@
   html,body{height:100vh;height:100dvh}
   body{
     margin:0; color:var(--ink);
-    background:linear-gradient(180deg,var(--purple) 0%,#2A1338 74%);
+    /* כחול לילה. חני בחרה אותו מתוך חמישה רקעים ב-16.12, כי עליו
+       האורות זוהרים חזק יותר מאשר על רקע בהיר. */
+    background:linear-gradient(180deg,#16263F 0%,#0C1526 100%);
     font-family:system-ui,"Segoe UI",Arial,sans-serif;
     -webkit-tap-highlight-color:transparent;
     display:flex; flex-direction:column; overflow:hidden;
@@ -61,7 +63,7 @@
     max-width:470px;margin:0 auto;width:100%}
   .row{display:flex;align-items:center;gap:clamp(10px,2.4dvh,16px);
     width:100%;text-align:right;
-    background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
     border-radius:999px;padding:clamp(6px,1.6dvh,11px) clamp(11px,2.4dvh,17px);
     transition:transform .12s ease}
   .row:active{transform:translateY(2px)}
