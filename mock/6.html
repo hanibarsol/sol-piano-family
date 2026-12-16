@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיצוב 6</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* ארבעה אורות דולקים. העיגול הוא הכפתור, והשם יושב מתחתיו על
+     הרקע, כך ששום מסגרת לא מתחרה באור. */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3dvh,22px);
+    justify-items:center;align-content:center;max-width:420px;margin:0 auto;width:100%}
+  .big{width:clamp(104px,23dvh,154px);height:clamp(104px,23dvh,154px)}
+  .ledbtn .who{margin-top:1px}
+  .ledbtn .who .badge{width:clamp(17px,4dvh,24px);height:clamp(17px,4dvh,24px)}
+  @media (orientation:landscape){ .grid{grid-template-columns:repeat(4,1fr);max-width:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>בואו נתחיל</h1>
+  <div class="grid">
+    <button type="button" class="ledbtn" data-video>
+      <span class="led g-vid big"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 18.8 12 8.6 18.6V5.4Z" fill="#fff"/></svg></span>
+      <span class="nm">המשפחה של סול</span>
+    </button>
+    <a class="ledbtn" href="../index.html">
+      <span class="led g-pia big"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#fff"/><g fill="#2b2b2b"><rect x="7.2" y="6" width="1.7" height="7"/><rect x="11" y="6" width="1.7" height="7"/><rect x="16.3" y="6" width="1.7" height="7"/></g><g stroke="#c9c9c9" stroke-width=".8"><line x1="6" y1="13" x2="6" y2="18"/><line x1="9.8" y1="13" x2="9.8" y2="18"/><line x1="13.6" y1="6" x2="13.6" y2="18"/><line x1="17.4" y1="13" x2="17.4" y2="18"/></g></svg></span>
+      <span class="nm">הפסנתר של סול</span>
+    </a>
+    <a class="ledbtn" href="../songs/">
+      <span class="led g-s1 big"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#fff"/></svg></span>
+      <span class="nm">יונתן הקטן</span>
+      <span class="who" data-who="סול,מי,פה,רה,דו"></span>
+    </a>
+    <a class="ledbtn" href="../songs/">
+      <span class="led g-s2 big"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#fff"/></svg></span>
+      <span class="nm">נצנץ כוכב קטן</span>
+      <span class="who" data-who="דו,סול,לה,פה,מי,רה"></span>
+    </a>
+  </div>
+</div>
+<div class="tag">עיצוב 6</div>
+<script src="base.js"></script>
+</body>
+</html>

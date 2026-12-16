@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עיצוב 8</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  /* האורות פזורים כמו קבוצת כוכבים ומחוברים בחוט דק. הסרטון הוא
+     האור הגדול, ולכן העין הולכת אליו ראשונה בלי שכתבנו את זה. */
+  .stage{position:relative;width:100%;max-width:400px;margin:0 auto;aspect-ratio:3/4;
+    max-height:100%}
+  .link{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+  .star{position:absolute;transform:translate(-50%,-50%);z-index:1;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    border:none;background:none;padding:0;font:inherit;color:#fff;cursor:pointer;
+    text-align:center;transition:transform .12s ease}
+  .star:active{transform:translate(-50%,calc(-50% + 2px))}
+  .star .led{width:var(--s);height:var(--s)}
+  .star .nm{font-size:clamp(10px,2.5dvh,14px);white-space:nowrap}
+  .s-vid{left:50%;top:17%;--s:clamp(92px,21dvh,132px)}
+  .s-pia{left:21%;top:45%;--s:clamp(70px,16dvh,100px)}
+  .s-s1 {left:74%;top:50%;--s:clamp(62px,14dvh,88px)}
+  .s-s2 {left:45%;top:76%;--s:clamp(62px,14dvh,88px)}
+  .star .who .badge{width:clamp(15px,3.4dvh,21px);height:clamp(15px,3.4dvh,21px)}
+  @media (orientation:landscape){
+    .stage{aspect-ratio:auto;max-width:none;height:100%;display:flex;
+      align-items:center;justify-content:space-around;gap:10px}
+    .link{display:none}
+    .star{position:static;transform:none}
+    .star:active{transform:translateY(2px)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>בואו נתחיל</h1>
+  <div class="stage">
+    <svg class="link" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="rgba(255,255,255,.17)" stroke-width="2" stroke-linecap="round" fill="none">
+        <path d="M150 68 L63 180"/><path d="M150 68 L222 200"/>
+        <path d="M63 180 L135 304"/><path d="M222 200 L135 304"/>
+      </g>
+    </svg>
+    <button type="button" class="star s-vid" data-video>
+      <span class="led g-vid"><svg viewBox="0 0 24 24"><path d="M8.6 5.4 18.8 12 8.6 18.6V5.4Z" fill="#fff"/></svg></span>
+      <span class="nm">המשפחה של סול</span>
+    </button>
+    <a class="star s-pia" href="../index.html">
+      <span class="led g-pia"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="#fff"/><g fill="#2b2b2b"><rect x="7.2" y="6" width="1.7" height="7"/><rect x="11" y="6" width="1.7" height="7"/><rect x="16.3" y="6" width="1.7" height="7"/></g><g stroke="#c9c9c9" stroke-width=".8"><line x1="6" y1="13" x2="6" y2="18"/><line x1="9.8" y1="13" x2="9.8" y2="18"/><line x1="13.6" y1="6" x2="13.6" y2="18"/><line x1="17.4" y1="13" x2="17.4" y2="18"/></g></svg></span>
+      <span class="nm">הפסנתר של סול</span>
+    </a>
+    <a class="star s-s1" href="../songs/">
+      <span class="led g-s1"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#fff"/></svg></span>
+      <span class="nm">יונתן הקטן</span>
+      <span class="who" data-who="סול,מי,דו"></span>
+    </a>
+    <a class="star s-s2" href="../songs/">
+      <span class="led g-s2"><svg viewBox="0 0 24 24"><path d="M9.2 16.8a2.6 2.6 0 1 1-1.9-2.5V4.3l9-2.1v3.1l-7.1 1.7v9.8Z" fill="#fff"/></svg></span>
+      <span class="nm">נצנץ כוכב קטן</span>
+      <span class="who" data-who="דו,סול,לה"></span>
+    </a>
+  </div>
+</div>
+<div class="tag">עיצוב 8</div>
+<script src="base.js"></script>
+</body>
+</html>

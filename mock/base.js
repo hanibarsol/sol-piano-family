@@ -4,7 +4,7 @@
   function src(h){ return PIANO + encodeURIComponent(h) + ".png"; }
   Array.prototype.forEach.call(document.querySelectorAll("[data-who]"), function(box){
     box.innerHTML = box.getAttribute("data-who").split(",").map(function(h){
-      return '<img src="' + src(h.trim()) + '" alt="' + h.trim() + '">';
+      return '<span class="badge"><img src="' + src(h.trim()) + '" alt="' + h.trim() + '"></span>';
     }).join("");
   });
   Array.prototype.forEach.call(document.querySelectorAll("img[data-ch]"), function(im){
