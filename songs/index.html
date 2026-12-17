@@ -240,6 +240,11 @@
   #gate.on{ display:flex }
   #gate b{ display:block; font-size:clamp(18px,5dvh,28px); font-weight:900; margin-bottom:10px }
   #gate span{ display:block; color:var(--dim); font-size:clamp(13px,3.2dvh,17px) }
+  /* ---------- קונפטי הסיום ----------
+     קנבס שקוף מעל מסך הסיום. pointer-events:none כדי שהכפתורים
+     שמתחתיו יישארו לחיצים. */
+  #conf{ position:fixed; inset:0; z-index:61; display:none; pointer-events:none }
+  #conf.on{ display:block }
 </style>
 </head>
 <body>
@@ -264,6 +269,9 @@
 <div id="tip" class="gone"></div>
 
 <div id="pianoWrap"><div class="piano" id="piano"></div></div>
+
+<!-- קנבס הקונפטי, מעל מסך הסיום -->
+<canvas id="conf"></canvas>
 
 <div id="done">
   <div class="in">
@@ -751,6 +759,105 @@
     return Math.min(idx, song.notes.length) + " / " + song.notes.length;
   }
 
+  /* ---------------- קונפטי הסיום ----------------
+     הפתיתים בשבעת צבעי התווים של סול, ושליש מהם בצורת תו. שתי
+     "תותחים" מהפינות התחתונות ואחריהם גשם עדין מלמעלה. */
+  var confCv = document.getElementById("conf");
+  var confCtx = confCv.getContext("2d");
+  var CONF_C = ["#ff6b6b","#ffa35c","#e8c54a","#5ec46a","#4aa8e0","#8f7ae6","#b06ad6"];
+  var confPc = [], confRaf = 0, confT0 = 0, confDpr = 1;
+
+  function confSize(){
+    confDpr = window.devicePixelRatio || 1;
+    confCv.width  = Math.round(window.innerWidth  * confDpr);
+    confCv.height = Math.round(window.innerHeight * confDpr);
+    confCv.style.width  = window.innerWidth + "px";
+    confCv.style.height = window.innerHeight + "px";
+  }
+
+  function confAdd(x, y, vx, vy, delay){
+    var kinds = ["note","rect","circ"];
+    confPc.push({
+      x:x, y:y, vx:vx, vy:vy, delay:delay || 0,
+      kind: kinds[Math.floor(Math.random() * 3)],
+      c: CONF_C[Math.floor(Math.random() * 7)],
+      r: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.28,
+      s: (7 + Math.random() * 8) * confDpr
+    });
+  }
+
+  function confStart(){
+    confSize();
+    confPc = [];
+    var W = confCv.width, H = confCv.height, d = confDpr, i;
+    /* שתי תותחים מהפינות */
+    for (i = 0; i < 60; i++){
+      var sp = (11 + Math.random() * 10) * d;
+      var a  = (52 + Math.random() * 26) * Math.PI / 180;
+      confAdd(0, H, Math.cos(a) * sp, -Math.sin(a) * sp, 0);
+      confAdd(W, H, -Math.cos(a) * sp, -Math.sin(a) * sp, 0);
+    }
+    /* גשם מלמעלה, שנכנס אחרי שהתותחים כבר באוויר */
+    for (i = 0; i < 70; i++){
+      confAdd(Math.random() * W, -20 * d,
+              (Math.random() - 0.5) * 2 * d,
+              (3 + Math.random() * 4) * d,
+              500 + Math.random() * 1600);
+    }
+    confCv.classList.add("on");
+    confT0 = performance.now();
+    cancelAnimationFrame(confRaf);
+    confRaf = requestAnimationFrame(confStep);
+  }
+
+  function confStop(){
+    cancelAnimationFrame(confRaf);
+    confRaf = 0;
+    confPc = [];
+    confCv.classList.remove("on");
+    confCtx.clearRect(0, 0, confCv.width, confCv.height);
+  }
+
+  function confStep(now){
+    var t = now - confT0, H = confCv.height, g = 0.34 * confDpr, live = 0;
+    confCtx.clearRect(0, 0, confCv.width, confCv.height);
+    confPc.forEach(function(p){
+      if (t < p.delay) { live++; return; }
+      p.vy += g;
+      p.vx *= 0.995;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += p.vr;
+      if (p.y - p.s > H) return;
+      live++;
+      confCtx.save();
+      confCtx.translate(p.x, p.y);
+      confCtx.rotate(p.r);
+      confCtx.fillStyle = p.c;
+      if (p.kind === "rect"){
+        confCtx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      } else if (p.kind === "circ"){
+        confCtx.beginPath();
+        confCtx.arc(0, 0, p.s * 0.42, 0, Math.PI * 2);
+        confCtx.fill();
+      } else {
+        /* תו: ראש עגול וזנב */
+        confCtx.beginPath();
+        confCtx.ellipse(-p.s * 0.18, p.s * 0.26, p.s * 0.34, p.s * 0.26, -0.4, 0, Math.PI * 2);
+        confCtx.fill();
+        confCtx.fillRect(p.s * 0.08, -p.s * 0.55, p.s * 0.15, p.s * 0.85);
+        confCtx.fillRect(p.s * 0.08, -p.s * 0.55, p.s * 0.42, p.s * 0.16);
+      }
+      confCtx.restore();
+    });
+    if (live > 0 && t < 9000){
+      confRaf = requestAnimationFrame(confStep);
+    } else {
+      confStop();
+    }
+  }
+
   /* ---------------- סיום ---------------- */
   function finish(){
     stopFall();
@@ -760,6 +867,7 @@
     document.getElementById("doneP").textContent =
       hitCount + " תווים נכונים. ראו כמה כל קליד התמלא, זה מראה איזה תו הלך הכי טוב.";
     doneBox.classList.add("on");
+    confStart();                       /* הקונפטי נכנס עם מסך הסיום */
   }
 
   /* ---------------- מעבר בין מסכים ---------------- */
@@ -903,6 +1011,7 @@
 
   /* בלי מסך בחירה משלו: מי שהגיע מהמסך הראשי חוזר אליו. */
   function goBack(){
+    confStop();
     if (!fromHome){ showPick(); return; }
     if (history.length > 1){ history.back(); return; }
     location.href = "../";
@@ -910,7 +1019,7 @@
 
   document.getElementById("toPick").addEventListener("click", goBack);
   document.getElementById("others").addEventListener("click", goBack);
-  document.getElementById("again").addEventListener("click", function(){ setMode(mode); doneBox.classList.remove("on"); });
+  document.getElementById("again").addEventListener("click", function(){ confStop(); setMode(mode); doneBox.classList.remove("on"); });
 
   window.addEventListener("resize", function(){
     layout();
