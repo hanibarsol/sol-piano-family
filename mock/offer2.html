@@ -1,0 +1,89 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ההזמנה בסוף השיר</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Varela Round","Assistant",system-ui,sans-serif;
+    background:#0C1526;color:#fff;padding:18px 12px 40px}
+  h1{font-size:16px;font-weight:800;color:rgba(255,255,255,.6);text-align:center;margin:0 0 16px}
+  .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}
+  .card{width:330px;background:linear-gradient(180deg,#16263F 0%,#0C1526 72%);
+    border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:20px 16px 22px;
+    display:flex;flex-direction:column;align-items:center;text-align:center}
+  .tag{font-size:12px;font-weight:800;color:#FFC24A;margin-bottom:12px}
+  h2{margin:0 0 6px;font-size:22px;font-weight:800}
+  .sub{margin:0 0 14px;font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.6}
+  .go{border:none;border-radius:999px;font-family:inherit;font-weight:800;font-size:15px;
+    padding:9px 26px;margin-bottom:8px;cursor:pointer;
+    background:linear-gradient(180deg,#FFD66B,#F0A62E);color:#4A2D00;
+    box-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .ghost{background:none;color:#CFF3EC;border:1.5px solid rgba(207,243,236,.5);
+    box-shadow:none;font-size:13px;padding:6px 20px}
+  .offer{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.16);
+    display:flex;flex-direction:column;align-items:center;gap:9px;width:100%}
+  .who{font-size:10px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.45)}
+  .offer p{margin:0;font-size:13px;line-height:1.65;color:rgba(255,255,255,.8)}
+
+  /* א - כפתור מלא טורקיז עם זוהר */
+  .bA{display:inline-block;text-decoration:none;font-weight:800;font-size:15px;
+    padding:11px 24px;border-radius:999px;color:#06312C;
+    background:linear-gradient(180deg,#5FE3CE,#17A79B);
+    box-shadow:0 0 16px 3px rgba(47,195,172,.45),0 3px 0 rgba(0,0,0,.35)}
+
+  /* ב - כפתור לבן מלא, ניגוד מקסימלי */
+  .bB{display:inline-block;text-decoration:none;font-weight:800;font-size:15px;
+    padding:11px 24px;border-radius:999px;color:#102038;background:#fff;
+    box-shadow:0 3px 0 rgba(0,0,0,.35)}
+
+  /* ג - רצועה שלמה ברוחב מלא */
+  .bC{display:block;width:100%;text-decoration:none;font-weight:800;font-size:15px;
+    padding:13px 10px;border-radius:14px;color:#fff;text-align:center;
+    background:linear-gradient(180deg,#2FC3AC,#17A79B);
+    box-shadow:0 0 18px 4px rgba(47,195,172,.35),0 3px 0 rgba(0,0,0,.35)}
+  .bC small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:3px}
+</style></head><body>
+<h1>הניסוח שלך, שלושה כפתורים</h1>
+<div class="wrap">
+
+  <div class="card">
+    <div class="tag">א</div>
+    <h2>ניגנתם את יונתן הקטן</h2>
+    <p class="sub">7 תווים נכונים. ראו כמה כל קליד התמלא.</p>
+    <button class="go">עוד פעם</button>
+    <button class="go ghost">שיר אחר</button>
+    <div class="offer">
+      <span class="who">להורים</span>
+      <p>זוהי רק ההתחלה. במשפחה של סול מחכים עוד שירים, עוד חברים ועוד משחקים.</p>
+      <a class="bA" href="#">לגלות את המשפחה של סול</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">ב</div>
+    <h2>ניגנתם את יונתן הקטן</h2>
+    <p class="sub">7 תווים נכונים. ראו כמה כל קליד התמלא.</p>
+    <button class="go">עוד פעם</button>
+    <button class="go ghost">שיר אחר</button>
+    <div class="offer">
+      <span class="who">להורים</span>
+      <p>זוהי רק ההתחלה. במשפחה של סול מחכים עוד שירים, עוד חברים ועוד משחקים.</p>
+      <a class="bB" href="#">אני רוצה לראות עוד</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tag">ג</div>
+    <h2>ניגנתם את יונתן הקטן</h2>
+    <p class="sub">7 תווים נכונים. ראו כמה כל קליד התמלא.</p>
+    <button class="go">עוד פעם</button>
+    <button class="go ghost">שיר אחר</button>
+    <div class="offer">
+      <span class="who">להורים</span>
+      <p>זוהי רק ההתחלה. במשפחה של סול מחכים עוד שירים, עוד חברים ועוד משחקים.</p>
+      <a class="bC" href="#">למשפחה של סול
+        <small>הפלטפורמה המלאה</small></a>
+    </div>
+  </div>
+
+</div>
+</body></html>
