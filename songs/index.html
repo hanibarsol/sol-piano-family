@@ -166,6 +166,18 @@
   #hitline{ position:absolute; left:0; right:0; bottom:0; height:4px; border-radius:2px; z-index:3;
     background:linear-gradient(90deg,#29c98f,#baf7d9,#29c98f);
     box-shadow:0 0 9px rgba(41,201,143,.8), inset 0 0 2px rgba(255,255,255,.6); }
+  /* הפס נדלק כשדמות מתקרבת אליו, וכבה ברגע שלחצו. זה מה שאומר לילד
+     מתי, והעיגול שמתחתיו אומר לו על איזה קליד. 18.12 */
+  #hitline{ transition:box-shadow .13s ease, filter .13s ease }
+  #hitline.lit{ filter:brightness(1.5);
+    box-shadow:0 0 20px rgba(41,201,143,.95), 0 0 38px rgba(41,201,143,.5),
+               inset 0 0 2px rgba(255,255,255,.85); }
+  #hitglow{ position:absolute; bottom:-4px; height:12px; border-radius:7px; z-index:2;
+    transform:translateX(-50%); opacity:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 50%, #ffffff 0%, #baf7d9 42%,
+               rgba(41,201,143,0) 74%);
+    transition:opacity .15s ease }
+  #hitglow.on{ opacity:1 }
   .fnote{ position:absolute; transform:translate(-50%,-50%); z-index:1 }
   .fnote.hit{ animation:pop .3s ease-out forwards }
   @keyframes pop{ 0%{transform:translate(-50%,-50%) scale(1)}
@@ -280,7 +292,7 @@
 
 <div id="lane">
   <div id="staffScroll"><div id="staffInner"></div></div>
-  <div id="fallWrap"><div id="hitline"></div></div>
+  <div id="fallWrap"><div id="hitglow"></div><div id="hitline"></div></div>
 </div>
 <!-- מתחיל מוסתר. בלי זה נראית גלולה כהה וריקה על הקלידים מרגע שהדף
      נפתח ועד שהשיר מתחיל, ומאז שנכנסה ההקלטה זה נמשך 12 שניות. -->
@@ -598,6 +610,9 @@
   var BEAT = 1150, LEAD = 2;            /* אלפיות לפעמה, וכמה פעמות של ירידה */
   var PX_PER_BEAT = 163;                /* המהירות שהייתה נכונה ברצועה של 326 */
   var fallNotes = [], fallT0 = 0, fallRaf = 0, playing = false, fallD = 34;
+  var hitGlow = document.getElementById("hitglow");
+  var hitLine = document.getElementById("hitline");
+  var glowW = 56;
 
   function songPlan(){
     var t = 0, out = [];
@@ -623,6 +638,7 @@
        דמויות בעמודות שכנות לא ייגעו. */
     var d = Math.max(26, Math.round(Math.min(kw * 0.72, laneH * 0.3)));
     fallD = d;
+    glowW = Math.max(30, Math.round(kw * 0.92));
     fallNotes.forEach(function(f){
       var el = document.createElement("div");
       el.className = "fnote";
@@ -639,6 +655,8 @@
 
   function stopFall(){
     playing = false;
+    if (hitGlow) hitGlow.classList.remove("on");
+    if (hitLine) hitLine.classList.remove("lit");
     Object.keys(ringT).forEach(function(n){
       if (ringT[n]){ clearTimeout(ringT[n]); ringT[n] = 0; }
       ringUntil[n] = 0;
@@ -676,11 +694,18 @@
     /* הדמות נוגעת בקו בתחתית שלה ולא במרכזה, כדי שתישאר שלמה ברגע הלחיצה */
     var hit = H - fallD / 2;
     var t = now - fallT0;
+    var lit = null, litD = 1e9;
     fallNotes.forEach(function(f){
       var due = f.at + LEAD * BEAT;
       var u = (t - (due - LEAD * BEAT)) / (LEAD * BEAT);
       if (u < -0.12){ f.el.style.opacity = "0"; return; }
-      f.el.style.opacity = "1";
+      /* דיסולב. עד הפס הדמות מלאה, ומהפס והלאה היא נמוגה בתוכו
+         במקום להיעלם בבת אחת. תו שנתפס מטופל בהנפשת pop ולכן
+         לא נוגעים בשקיפות שלו. 18.12 */
+      if (f.state !== 1){
+        f.el.style.opacity = u <= 1 ? "1"
+          : String(Math.max(0, 1 - (u - 1) / 0.3));
+      }
       /* מתחילה כשהקצה העליון שלה בראש הרצועה. קודם המרכז התחיל מעל
          הרצועה, והדמות נראתה חתוכה לחצי ברגע שהיא נכנסה. */
       var y0 = fallD / 2;
@@ -693,8 +718,21 @@
         /* בלי צליל (16.12). חני: "אני לא רוצה את הסאונד של הצליל
            במקרה שהילד לא לחץ". התו רק מחוויר ועובר. */
       }
-      if (u > 1.3) f.el.style.opacity = "0";
+      /* מי שמחכה עכשיו על הפס. הקרוב ביותר לפס הוא שמדליק אותו. */
+      if (f.state === 0 && u > 0.9 && u < 1.14){
+        var dd = Math.abs(u - 1);
+        if (dd < litD){ litD = dd; lit = f; }
+      }
     });
+    if (lit){
+      hitGlow.style.left = keyCentre(lit.note) + "px";
+      hitGlow.style.width = glowW + "px";
+      hitGlow.classList.add("on");
+      hitLine.classList.add("lit");
+    } else {
+      hitGlow.classList.remove("on");
+      hitLine.classList.remove("lit");
+    }
     fallRaf = requestAnimationFrame(stepFall);
   }
 
