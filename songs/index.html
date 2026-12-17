@@ -256,9 +256,13 @@
   .offer .who{ font-size:clamp(9px,2.2dvh,11px); font-weight:800; letter-spacing:.08em;
     color:rgba(255,255,255,.45) }
   .offer p{ margin:0; color:var(--dim); font-size:clamp(11px,2.8dvh,13.5px); line-height:1.6 }
-  .offer a{ text-decoration:none; font-weight:800; color:#CFF3EC;
-    border:1.5px solid #2FC3AC; border-radius:999px;
-    padding:6px clamp(12px,3dvh,18px); font-size:clamp(11px,2.9dvh,14px) }
+  /* כפתור מלא ולא קו מתאר. קו מתאר דק על רקע כהה הוא הדבר החלש
+     ביותר על המסך, ודווקא הוא זה שאמור להוביל הלאה. */
+  .offer a{ text-decoration:none; font-weight:800; color:#06312C;
+    background:linear-gradient(180deg,#5FE3CE,#17A79B);
+    border-radius:999px; padding:clamp(8px,2.4dvh,11px) clamp(18px,4dvh,24px);
+    font-size:clamp(12px,3.1dvh,15px);
+    box-shadow:0 0 16px 3px rgba(47,195,172,.45), 0 3px 0 rgba(0,0,0,.35) }
 </style>
 </head>
 <body>
@@ -295,8 +299,8 @@
     <button class="go ghost" id="others" type="button">שיר אחר</button>
     <div class="offer">
       <span class="who">להורים</span>
-      <p>לדו ולחבריו יש עוד חברים, עוד שירים ועוד משחקים.</p>
-      <a href="https://solsfamily.com" target="_blank" rel="noopener">להכיר את המשפחה של סול</a>
+      <p>זוהי רק ההתחלה. במשפחה של סול מחכים עוד שירים, עוד חברים ועוד משחקים.</p>
+      <a href="https://solsfamily.com" target="_blank" rel="noopener">לגלות את המשפחה של סול</a>
     </div>
   </div>
 </div>
