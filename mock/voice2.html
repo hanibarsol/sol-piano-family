@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ההקלטה: חמש גרסאות</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#16263F 0%,#0C1526 100%);color:#fff;
+    font-family:system-ui,"Segoe UI",Arial,sans-serif;padding:20px;min-height:100vh}
+  h1{font-size:20px;margin:0 0 6px}
+  .lead{color:#CFC6E6;font-size:14px;line-height:1.7;margin:0 0 20px;max-width:520px}
+  .one{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:20px;padding:14px 16px;margin-bottom:14px;max-width:520px}
+  .one.now{border-color:#2FC3AC}
+  .one b{display:block;font-size:16px;margin-bottom:3px}
+  .one span{display:block;color:#CFC6E6;font-size:13px;line-height:1.6;margin-bottom:10px}
+  .tagnow{display:inline-block;background:#189E8A;color:#fff;font-size:11px;font-weight:800;
+    border-radius:999px;padding:2px 9px;margin-right:7px;vertical-align:middle}
+  audio{width:100%}
+</style>
+</head>
+<body>
+<h1>ההקלטה: חמש גרסאות</h1>
+<p class="lead">כולן באותה עוצמה בדיוק, ואף אחת מהן לא שינתה את גובה הקול שלך.
+ההבדל הוא רק איזה חלק של הקול מודגש.<br>
+1 נשמעה לך אטומה, 3 נשמעה לך גבוהה מדי. 4 ו-5 הן באמצע, ובשתיהן הגבוהים מרוסנים.</p>
+
+<div class="one">
+  <b>1. המקורית</b>
+  <span>בלי שום טיפול.</span>
+  <audio controls preload="none" src="../voice/intro-v1.mp3"></audio>
+</div>
+
+<div class="one">
+  <b>2. פתיחה מתונה</b>
+  <span>קצת פחות סתימה באמצע הנמוך, קצת יותר גבוהים.</span>
+  <audio controls preload="none" src="../voice/intro-v2a.mp3"></audio>
+</div>
+
+<div class="one now">
+  <b>3. בהירה <span class="tagnow">זאת שבשיר עכשיו</span></b>
+  <span>הרבה גבוהים. זאת שנשמעה לך גבוהה מדי.</span>
+  <audio controls preload="none" src="../voice/intro-v2b.mp3"></audio>
+</div>
+
+<div class="one">
+  <b>4. ברורה באמצע, בלי גבוהים</b>
+  <span>הבהירות באה מאזור הדיבור עצמו ולא מהצלילים הגבוהים, והגבוהים חתוכים לגמרי. אם 3 נשמעה חדה ומצפצפת, זאת התשובה.</span>
+  <audio controls preload="none" src="../voice/intro-v3a.mp3"></audio>
+</div>
+
+<div class="one">
+  <b>5. חמה וברורה</b>
+  <span>מרימה את הקול בלי לפתוח את הגבוהים, ואפילו מרסנת אותם קצת. אמורה להישמע הכי קרובה לקול שלך בחדר.</span>
+  <audio controls preload="none" src="../voice/intro-v3b.mp3"></audio>
+</div>
+</body>
+</html>
