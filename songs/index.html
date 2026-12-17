@@ -247,6 +247,18 @@
      שמתחתיו יישארו לחיצים. */
   #conf{ position:fixed; inset:0; z-index:61; display:none; pointer-events:none }
   #conf.on{ display:block }
+  /* ---------- ההזמנה להורים ----------
+     יושבת מתחת לכפתורים של הילד, מופרדת בקו דק ובטקסט קטן יותר,
+     כדי שילד לא יתבלבל ויחשוב שזאת עוד אפשרות משחק. */
+  .offer{ margin-top:clamp(6px,2dvh,14px); padding-top:clamp(7px,2dvh,13px);
+    border-top:1px solid rgba(255,255,255,.16); display:flex; flex-direction:column;
+    align-items:center; gap:clamp(4px,1.3dvh,8px); max-width:360px }
+  .offer .who{ font-size:clamp(9px,2.2dvh,11px); font-weight:800; letter-spacing:.08em;
+    color:rgba(255,255,255,.45) }
+  .offer p{ margin:0; color:var(--dim); font-size:clamp(11px,2.8dvh,13.5px); line-height:1.6 }
+  .offer a{ text-decoration:none; font-weight:800; color:#CFF3EC;
+    border:1.5px solid #2FC3AC; border-radius:999px;
+    padding:6px clamp(12px,3dvh,18px); font-size:clamp(11px,2.9dvh,14px) }
 </style>
 </head>
 <body>
@@ -281,6 +293,11 @@
     <p id="doneP"></p>
     <button class="go" id="again" type="button">עוד פעם</button>
     <button class="go ghost" id="others" type="button">שיר אחר</button>
+    <div class="offer">
+      <span class="who">להורים</span>
+      <p>לדו ולחבריו יש עוד חברים, עוד שירים ועוד משחקים.</p>
+      <a href="https://solsfamily.com" target="_blank" rel="noopener">להכיר את המשפחה של סול</a>
+    </div>
   </div>
 </div>
 
@@ -761,6 +778,67 @@
     return Math.min(idx, song.notes.length) + " / " + song.notes.length;
   }
 
+  /* ---------------- תרועת הסיום ----------------
+     הצליל הזה הוא בדיוק התרועה שחני בחרה ב-19.11.2026 למסע של סול,
+     והוא מועתק משם כמו שהוא: דו מי סול דו גבוה עולים, דו נמוך שנותן
+     קרקע, הקשה, פעמון זהב ב-1760, ואחריהם ניצוצות.
+
+     הוא מתנגן מאותו מנוע שמע של Tone שכבר פתוח בדף, ולא פותח מנוע
+     שני במכשיר. */
+  var fanfare = (function(){
+    function ctx(){
+      try{
+        var c = Tone.getContext ? Tone.getContext() : Tone.context;
+        return c.rawContext || c._context || c;
+      }catch(e){ return null; }
+    }
+    /* הקשה חדה של 4 אלפיות שנייה. זה ההבדל בין נקישה לצלצול */
+    function ping(c, t, f, at, dur, g, type){
+      var o = c.createOscillator(), gg = c.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t + at);
+      gg.gain.setValueAtTime(0.0001, t + at);
+      gg.gain.exponentialRampToValueAtTime(g, t + at + 0.004);
+      gg.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(gg); gg.connect(c.destination);
+      o.start(t + at); o.stop(t + at + dur + 0.03);
+    }
+    /* רעש קצר מסונן: ההקשה עצמה, הרגע שבו משהו נוגע במתכת */
+    function strike(c, t, at, dur, freq, q, g){
+      var n = Math.floor(c.sampleRate * dur);
+      var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+      var gg = c.createGain(); gg.gain.setValueAtTime(g, t + at);
+      src.connect(bp); bp.connect(gg); gg.connect(c.destination);
+      src.start(t + at); src.stop(t + at + dur);
+    }
+    /* פעמון: היחסים האלה אינם סולם מוזיקלי אלא מה שמתכת באמת עושה */
+    function bell(c, t, at, f0, dur, g){
+      var r = [1, 2.76, 5.40, 8.93];
+      for (var i = 0; i < r.length; i++){
+        ping(c, t, f0 * r[i], at + 0.002 * i, Math.max(0.2, dur - i * 0.14), g / (1 + i * 0.8), "sine");
+      }
+      ping(c, t, f0 * 1.004, at, dur * 0.9, g * 0.6, "sine");
+    }
+    return function(){
+      var c = ctx();
+      if (!c || !c.createOscillator) return;
+      var t = c.currentTime + 0.01;
+      var n = [523.25, 659.25, 783.99, 1046.50];   /* דו מי סול דו גבוה */
+      for (var i = 0; i < n.length; i++){
+        ping(c, t, n[i], i * 0.105, i === 3 ? 1.20 : 0.52, 0.115, "triangle");
+        ping(c, t, n[i] * 2, i * 0.105, 0.26, 0.026, "sine");
+      }
+      ping(c, t, 130.81, 0, 0.75, 0.06, "sine");   /* דו נמוך, נותן קרקע */
+      strike(c, t, 0.315, 0.05, 5000, 1.1, 0.07);
+      bell(c, t, 0.315, 1760, 1.35, 0.075);        /* פעמון הזהב */
+      for (var j = 0; j < 16; j++){                /* הניצוצות */
+        ping(c, t, 2300 + Math.random() * 3200, 0.42 + Math.random() * 0.75, 0.36, 0.022, "sine");
+      }
+    };
+  })();
+
   /* ---------------- קונפטי הסיום ----------------
      הפתיתים בשבעת צבעי התווים של סול, ושליש מהם בצורת תו. שתי
      "תותחים" מהפינות התחתונות ואחריהם גשם עדין מלמעלה. */
@@ -869,6 +947,7 @@
     document.getElementById("doneP").textContent =
       hitCount + " תווים נכונים. ראו כמה כל קליד התמלא, זה מראה איזה תו הלך הכי טוב.";
     doneBox.classList.add("on");
+    try{ fanfare(); }catch(e){}        /* התרועה יוצאת עם הקונפטי, לא אחריו */
     confStart();                       /* הקונפטי נכנס עם מסך הסיום */
   }
 
