@@ -435,6 +435,7 @@
     r.setProperty("--black-w", Math.round(whiteW * 0.495) + "px");
     r.setProperty("--key-h", keyH + "px");
     r.setProperty("--lane-h", laneH + "px");
+    centres = null;
   }
   layout();
 
@@ -681,11 +682,23 @@
     }, (fallNotes.length ? fallNotes[fallNotes.length - 1].at : 0) + LEAD * BEAT + BEAT * 2.4);
   }
 
+  var centres = null;
+  function buildCentres(){
+    centres = {};
+    var lr = lane.getBoundingClientRect();
+    Object.keys(keyByNote).forEach(function(n){
+      var k = keyByNote[n];
+      if (!k) return;
+      var kr = k.getBoundingClientRect();
+      centres[n] = kr.left + kr.width / 2 - lr.left;
+    });
+  }
+  /* הקלידים לא זזים בזמן שיר, ולכן המיקום נמדד פעם אחת ונשמר.
+     המטמון מתבטל רק כשהפריסה משתנה. 18.12 */
   function keyCentre(note){
-    var k = keyByNote[note];
-    if (!k) return lane.clientWidth / 2;
-    var kr = k.getBoundingClientRect(), lr = lane.getBoundingClientRect();
-    return kr.left + kr.width / 2 - lr.left;
+    if (!centres) buildCentres();
+    var c = centres[note];
+    return c === undefined ? lane.clientWidth / 2 : c;
   }
 
   function stepFall(now){
@@ -698,7 +711,16 @@
     fallNotes.forEach(function(f){
       var due = f.at + LEAD * BEAT;
       var u = (t - (due - LEAD * BEAT)) / (LEAD * BEAT);
-      if (u < -0.12){ f.el.style.opacity = "0"; return; }
+      if (u < -0.34){ f.el.style.opacity = "0"; return; }
+      f.el.style.left = keyCentre(f.note) + "px";
+      /* הדמות נכנסת בהתמוססות ולא בהבזק. היא מתמלאת בדיוק עד הרגע
+         שבו היא מתחילה לרדת, ולכן אין את העצירה הקפואה בראש
+         הרצועה שהייתה קודם. 18.12 */
+      if (u < 0){
+        f.el.style.top = (fallD / 2) + "px";
+        f.el.style.opacity = String(Math.max(0, Math.min(1, (u + 0.34) / 0.34)));
+        return;
+      }
       /* דיסולב. עד הפס הדמות מלאה, ומהפס והלאה היא נמוגה בתוכו
          במקום להיעלם בבת אחת. תו שנתפס מטופל בהנפשת pop ולכן
          לא נוגעים בשקיפות שלו. 18.12 */
@@ -710,7 +732,6 @@
          הרצועה, והדמות נראתה חתוכה לחצי ברגע שהיא נכנסה. */
       var y0 = fallD / 2;
       var y = y0 + (hit - y0) * Math.max(0, Math.min(1.35, u));
-      f.el.style.left = keyCentre(f.note) + "px";
       f.el.style.top = y + "px";
       if (f.state === 0 && t > due + 420){
         f.state = -1;
