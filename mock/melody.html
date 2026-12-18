@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>המנגינה בסוף שיר</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;background:linear-gradient(180deg,#16263F 0%,#0C1526 100%);
+    color:#fff;font-family:"Varela Round","Assistant",system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;gap:13px;padding:26px 16px 50px}
+  h1{font-size:19px;margin:0 0 2px;font-weight:800}
+  .sub{font-size:13px;color:rgba(255,255,255,.6);margin:0 0 8px;text-align:center;max-width:340px;line-height:1.6}
+  button{width:100%;max-width:340px;border:none;border-radius:16px;cursor:pointer;
+    font-family:inherit;color:#06312C;text-align:right;padding:14px 18px;
+    background:linear-gradient(180deg,#5FE3CE,#17A79B);
+    box-shadow:0 3px 0 rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+  button b{display:block;font-size:17px;font-weight:800}
+  button span{display:block;font-size:13px;opacity:.8;margin-top:3px;line-height:1.5;
+    letter-spacing:.04em}
+  button.now{background:linear-gradient(180deg,#F2C14A,#D99A12)}
+  #msg{font-size:12.5px;color:rgba(255,255,255,.55);min-height:18px}
+</style></head><body>
+<h1>המנגינה בסוף שיר</h1>
+<p class="sub">הסאונד עצמו לא השתנה. אותה הקשה, אותו פעמון ואותם ניצוצות, רק המנגינה אחרת.</p>
+
+<button class="now" data-k="0"><b>1. מה שיש עכשיו</b><span>דו · מי · סול · דו</span></button>
+<button data-k="1"><b>2. כל המשפחה</b><span>דו · רה · מי · פה · סול · לה · סי · דו</span></button>
+<button data-k="2"><b>3. פתוחה</b><span>דו · סול · דו</span></button>
+<button data-k="3"><b>4. נחיתה רכה</b><span>סול · מי · דו</span></button>
+<button data-k="4"><b>5. קפיצה</b><span>מי · דו · סול · דו</span></button>
+<div id="msg"></div>
+
+<script>
+var AC = window.AudioContext || window.webkitAudioContext, ac = null;
+function ctx(){ if (!ac) ac = new AC(); if (ac.state === "suspended") ac.resume(); return ac; }
+
+function ping(c, t, f, at, dur, g, type){
+  var o = c.createOscillator(), gg = c.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t + at);
+  gg.gain.setValueAtTime(0.0001, t + at);
+  gg.gain.exponentialRampToValueAtTime(g, t + at + 0.004);
+  gg.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+  o.connect(gg); gg.connect(c.destination);
+  o.start(t + at); o.stop(t + at + dur + 0.03);
+}
+function strike(c, t, at, dur, freq, q, g){
+  var n = Math.floor(c.sampleRate * dur);
+  var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+  var src = c.createBufferSource(); src.buffer = buf;
+  var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+  var gg = c.createGain(); gg.gain.setValueAtTime(g, t + at);
+  src.connect(bp); bp.connect(gg); gg.connect(c.destination);
+  src.start(t + at); src.stop(t + at + dur);
+}
+function bell(c, t, at, f0, dur, g){
+  var r = [1, 2.76, 5.40, 8.93];
+  for (var i = 0; i < r.length; i++)
+    ping(c, t, f0 * r[i], at + 0.002 * i, Math.max(0.2, dur - i * 0.14), g / (1 + i * 0.8), "sine");
+  ping(c, t, f0 * 1.004, at, dur * 0.9, g * 0.6, "sine");
+}
+
+var DO = 261.63;
+var N = { do1:523.25, re:587.33, mi:659.25, fa:698.46, sol:783.99,
+          la:880.00, si:987.77, do2:1046.50, sol0:392.00, mi0:329.63, do0:261.63 };
+
+/* בדיוק מבנה הסאונד הקיים. משתנים רק התווים והקצב שלהם. */
+function play(notes, step){
+  var c = ctx(), t = c.currentTime + 0.01, last = notes.length - 1;
+  for (var i = 0; i <= last; i++){
+    ping(c, t, notes[i], i * step, i === last ? 1.20 : Math.max(0.3, step * 4.6), 0.115, "triangle");
+    ping(c, t, notes[i] * 2, i * step, 0.26, 0.026, "sine");
+  }
+  ping(c, t, 130.81, 0, 0.75, 0.06, "sine");
+  var at = last * step + 0.105;
+  strike(c, t, at, 0.05, 5000, 1.1, 0.07);
+  bell(c, t, at, 1760, 1.35, 0.075);
+  for (var j = 0; j < 16; j++)
+    ping(c, t, 2300 + Math.random() * 3200, at + 0.105 + Math.random() * 0.75, 0.36, 0.022, "sine");
+}
+
+var MEL = [
+  [[N.do1, N.mi, N.sol, N.do2], 0.105],
+  [[N.do1, N.re, N.mi, N.fa, N.sol, N.la, N.si, N.do2], 0.082],
+  [[N.do1, N.sol, N.do2], 0.145],
+  [[N.sol, N.mi, N.do1], 0.145],
+  [[N.mi, N.do1, N.sol, N.do2], 0.125]
+];
+
+var msg = document.getElementById("msg");
+document.querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var m = MEL[+b.dataset.k];
+    try{ play(m[0], m[1]); msg.textContent = "מתנגן: " + b.querySelector("b").textContent; }
+    catch(e){ msg.textContent = "לא הצליח להשמיע"; }
+  });
+});
+</script></body></html>
