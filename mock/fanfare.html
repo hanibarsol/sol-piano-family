@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>הסאונד בסוף שיר</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;background:linear-gradient(180deg,#16263F 0%,#0C1526 100%);
+    color:#fff;font-family:"Varela Round","Assistant",system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px 50px}
+  h1{font-size:19px;margin:0 0 2px;font-weight:800}
+  .sub{font-size:13px;color:rgba(255,255,255,.6);margin:0 0 10px;text-align:center;max-width:330px;line-height:1.6}
+  button{width:100%;max-width:340px;border:none;border-radius:16px;cursor:pointer;
+    font-family:inherit;color:#06312C;text-align:right;padding:14px 18px;
+    background:linear-gradient(180deg,#5FE3CE,#17A79B);
+    box-shadow:0 3px 0 rgba(0,0,0,.35);-webkit-tap-highlight-color:transparent}
+  button b{display:block;font-size:17px;font-weight:800}
+  button span{display:block;font-size:12.5px;opacity:.78;margin-top:3px;line-height:1.5}
+  button.now{background:linear-gradient(180deg,#F2C14A,#D99A12)}
+  #msg{font-size:12.5px;color:rgba(255,255,255,.55);min-height:18px}
+</style></head><body>
+<h1>הסאונד בסוף שיר</h1>
+<p class="sub">געי בכל אחד ותשמעי. הראשון הוא מה שיש עכשיו.</p>
+
+<button class="now" data-k="0"><b>1. מה שיש עכשיו</b><span>תרועה, הקשה מתכתית ופעמון זהב</span></button>
+<button data-k="1"><b>2. רך</b><span>אותה מנגינה בלי ההקשה המתכתית, פעמון נמוך יותר וניצוצות מעטים</span></button>
+<button data-k="2"><b>3. פעמוני צעצוע</b><span>אוקטבה נמוכה יותר, כניסה רכה, בלי רעש בכלל</span></button>
+<button data-k="3"><b>4. חגיגה חמה</b><span>המנגינה עם אקורד שנפתח מתחתיה, בלי פעמון ובלי ניצוצות</span></button>
+<div id="msg"></div>
+
+<script>
+var AC = window.AudioContext || window.webkitAudioContext, ac = null;
+function ctx(){ if (!ac) ac = new AC(); if (ac.state === "suspended") ac.resume(); return ac; }
+
+function ping(c, out, t, f, at, dur, g, type, atk){
+  var o = c.createOscillator(), gg = c.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(f, t + at);
+  gg.gain.setValueAtTime(0.0001, t + at);
+  gg.gain.exponentialRampToValueAtTime(g, t + at + (atk || 0.004));
+  gg.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+  o.connect(gg); gg.connect(out);
+  o.start(t + at); o.stop(t + at + dur + 0.03);
+}
+function strike(c, out, t, at, dur, freq, q, g){
+  var n = Math.floor(c.sampleRate * dur);
+  var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+  var src = c.createBufferSource(); src.buffer = buf;
+  var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = q;
+  var gg = c.createGain(); gg.gain.setValueAtTime(g, t + at);
+  src.connect(bp); bp.connect(gg); gg.connect(out);
+  src.start(t + at); src.stop(t + at + dur);
+}
+function bell(c, out, t, at, f0, dur, g, ratios, atk){
+  var r = ratios || [1, 2.76, 5.40, 8.93];
+  for (var i = 0; i < r.length; i++){
+    ping(c, out, t, f0 * r[i], at + 0.002 * i, Math.max(0.2, dur - i * 0.14),
+         g / (1 + i * 0.8), "sine", atk);
+  }
+  ping(c, out, t, f0 * 1.004, at, dur * 0.9, g * 0.6, "sine", atk);
+}
+function soft(c, hz){
+  var lp = c.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.value = hz; lp.Q.value = 0.7;
+  lp.connect(c.destination); return lp;
+}
+
+var SOUNDS = [
+  /* 1 - הקיים */
+  function(c){
+    var out = c.destination, t = c.currentTime + 0.01;
+    var n = [523.25, 659.25, 783.99, 1046.50];
+    for (var i = 0; i < 4; i++){
+      ping(c, out, t, n[i], i * 0.105, i === 3 ? 1.20 : 0.52, 0.115, "triangle");
+      ping(c, out, t, n[i] * 2, i * 0.105, 0.26, 0.026, "sine");
+    }
+    ping(c, out, t, 130.81, 0, 0.75, 0.06, "sine");
+    strike(c, out, t, 0.315, 0.05, 5000, 1.1, 0.07);
+    bell(c, out, t, 0.315, 1760, 1.35, 0.075);
+    for (var j = 0; j < 16; j++)
+      ping(c, out, t, 2300 + Math.random() * 3200, 0.42 + Math.random() * 0.75, 0.36, 0.022, "sine");
+  },
+  /* 2 - רך */
+  function(c){
+    var out = soft(c, 4200), t = c.currentTime + 0.01;
+    var n = [523.25, 659.25, 783.99, 1046.50];
+    for (var i = 0; i < 4; i++){
+      ping(c, out, t, n[i], i * 0.115, i === 3 ? 1.30 : 0.56, 0.11, "sine", 0.016);
+      ping(c, out, t, n[i] * 2, i * 0.115, 0.3, 0.018, "sine", 0.02);
+    }
+    ping(c, out, t, 130.81, 0, 0.85, 0.055, "sine", 0.03);
+    bell(c, out, t, 0.33, 880, 1.5, 0.07, [1, 2, 3, 4.2], 0.014);
+    for (var j = 0; j < 8; j++)
+      ping(c, out, t, 1200 + Math.random() * 1200, 0.45 + Math.random() * 0.7, 0.4, 0.016, "sine", 0.02);
+  },
+  /* 3 - פעמוני צעצוע */
+  function(c){
+    var out = soft(c, 3400), t = c.currentTime + 0.01;
+    var n = [261.63, 329.63, 392.00, 523.25];
+    for (var i = 0; i < 4; i++){
+      ping(c, out, t, n[i], i * 0.125, i === 3 ? 1.45 : 0.62, 0.135, "triangle", 0.022);
+      ping(c, out, t, n[i] * 2, i * 0.125, 0.34, 0.03, "sine", 0.025);
+    }
+    ping(c, out, t, 130.81, 0, 0.95, 0.07, "sine", 0.035);
+    bell(c, out, t, 0.37, 1046.5, 1.5, 0.055, [1, 2, 3], 0.02);
+  },
+  /* 4 - חגיגה חמה */
+  function(c){
+    var out = soft(c, 3000), t = c.currentTime + 0.01;
+    var n = [261.63, 329.63, 392.00, 523.25];
+    for (var i = 0; i < 4; i++){
+      ping(c, out, t, n[i], i * 0.13, i === 3 ? 1.5 : 0.66, 0.13, "triangle", 0.025);
+    }
+    [130.81, 196.00, 261.63, 329.63].forEach(function(f, i){
+      var o = c.createOscillator(), gg = c.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(f, t);
+      gg.gain.setValueAtTime(0.0001, t);
+      gg.gain.exponentialRampToValueAtTime(0.05 / (1 + i * 0.35), t + 0.45);
+      gg.gain.exponentialRampToValueAtTime(0.0001, t + 2.1);
+      o.connect(gg); gg.connect(out); o.start(t); o.stop(t + 2.2);
+    });
+  }
+];
+
+var msg = document.getElementById("msg");
+document.querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var k = +b.dataset.k;
+    try{ SOUNDS[k](ctx()); msg.textContent = "מתנגן: " + b.querySelector("b").textContent; }
+    catch(e){ msg.textContent = "לא הצליח להשמיע"; }
+  });
+});
+</script></body></html>
