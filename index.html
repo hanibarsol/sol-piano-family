@@ -71,7 +71,13 @@
   .row .nm{font-size:clamp(13px,3.4dvh,19px)}
   .arw{margin-right:auto;flex:0 0 auto;opacity:.6}
   .arw svg{width:18px;height:18px;display:block}
-  @media (orientation:landscape){ .rows{max-width:none} }
+  /* לרוחב אין גובה לארבע שורות זו מתחת לזו, ועם הכפתור הרביעי
+     השורה האחרונה נפלה מתחת למסך. במקום להקטין את התוכן, השורות
+     נפרסות לשתי עמודות. */
+  @media (orientation:landscape){
+    .rows{max-width:980px; display:grid; grid-template-columns:1fr 1fr;
+      gap:clamp(8px,2dvh,14px)}
+  }
 
   /* ---------- הסרטון ---------- */
   #vid{position:fixed;inset:0;z-index:60;background:#000;display:none}
@@ -86,6 +92,29 @@
      כהה הצל הזה נראה ככתם מלוכלך סביב הדמות. הפתרון: העיגול שמחזיק
      דמות מקבל פנים בהירות, בדיוק מה שהצל צויר בשבילו. הטבעת והילה
      נשארות כמו שהן. */
+
+  /* ---------- הכפתור הרביעי: ההזמנה להמשיך (20.12) ----------
+     הוא יושב באותה שורה של השירים כדי לא לשבור את הסדר, אבל במילוי
+     טורקיז מלא ועם עיגול גדול משלהם, כי הוא צריך להיות הדבר הבולט
+     במסך. ההילה נושמת בשקיפות בלבד ולא בצל, כי אנימציה על צל מרצדת
+     בנייד. */
+  .join{ position:relative }
+  .join .halo{ position:absolute; inset:-13px; border-radius:inherit;
+    z-index:-1; pointer-events:none; filter:blur(11px);
+    background:radial-gradient(ellipse at 50% 50%, rgba(47,195,172,.95), rgba(47,195,172,0) 72%);
+    opacity:.6; will-change:opacity; animation:halo 2.8s ease-in-out infinite }
+  @keyframes halo{ 0%,100%{opacity:.5} 50%{opacity:1} }
+  @media (prefers-reduced-motion:reduce){ .join .halo{ animation:none; opacity:.75 } }
+  .g-join{ --glow:rgba(47,195,172,.95) }
+  .row.join{ background:linear-gradient(180deg,#5FE3CE,#17A79B);
+    border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 0 20px 5px rgba(47,195,172,.45), 0 4px 0 rgba(0,0,0,.28),
+               0 8px 18px rgba(0,0,0,.35) }
+  .row.join .led{ width:clamp(58px,12.5dvh,86px); height:clamp(58px,12.5dvh,86px) }
+  .row.join .nm{ color:#06312C; font-size:clamp(14px,3.6dvh,20px) }
+  .row.join .arw{ opacity:.85 }
+  .row.join .arw svg{ stroke:#06312C }
+  .one1 img{ width:80%; height:80% }
   .led.ch{ background:radial-gradient(circle at 50% 32%,#ffffff,#EDE6F4 78%) }
   .led.ch::after{ background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 42%) }
 </style>
@@ -120,6 +149,12 @@
     <a class="row" href="memory/">
       <span class="led g-mem"><svg viewBox="0 0 24 24" fill="none"><rect x="2.6" y="2.6" width="8.6" height="8.6" rx="1.7" fill="#fff"/><rect x="12.8" y="2.6" width="8.6" height="8.6" rx="1.7" fill="#fff" opacity=".5"/><rect x="2.6" y="12.8" width="8.6" height="8.6" rx="1.7" fill="#fff" opacity=".5"/><rect x="12.8" y="12.8" width="8.6" height="8.6" rx="1.7" fill="#fff"/></svg></span>
       <span class="nm">מי מסתתר כאן</span>
+      <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
+    </a>
+    <a class="row join" href="taste/">
+      <span class="halo"></span>
+      <span class="led ch g-join one1"><img src="faces/sol-v2.png" alt=""></span>
+      <span class="nm">מצטרפים למשפחה של סול</span>
       <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
     </a>
   </div>
