@@ -74,7 +74,10 @@
      השורה האחרונה נפלה מתחת למסך. במקום להקטין את התוכן, השורות
      נפרסות לשתי עמודות. */
   @media (orientation:landscape){
+    /* המילוי הוא לפי עמודות ולא לפי שורות, כדי ששני השירים יישבו זה
+       מתחת לזה בעמודה הימנית, ולא זה לצד זה. */
     .rows{max-width:980px; display:grid; grid-template-columns:1fr 1fr;
+      grid-template-rows:1fr 1fr; grid-auto-flow:column;
       gap:clamp(8px,2dvh,14px)}
   }
 
