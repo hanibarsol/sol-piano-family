@@ -115,6 +115,46 @@
   .row.join .arw{ opacity:.85 }
   .row.join .arw svg{ stroke:#06312C }
   .one1 img{ width:80%; height:80% }
+  /* ---------- מסך הפתיחה ----------
+     הוא לא עמוד נפרד אלא שכבה מעל אותו דף. זה הכרחי: באייפון שמע
+     נפתח רק בתוך מחווה, ומעבר לעמוד חדש היה הורג את המנגינה באמצע.
+     ככה הנגיעה בכפתור פותחת את השמע, המנגינה מתנגנת פעם אחת, והתפריט
+     נחשף מתחתיה בזמן שהיא עוד מתנגנת. */
+  #hello{ position:fixed; inset:0; z-index:70;
+    background:linear-gradient(180deg,#16263F 0%,#0C1526 100%);
+    display:flex; align-items:center; justify-content:center;
+    padding:max(14px,env(safe-area-inset-top,0px)) 16px max(14px,env(safe-area-inset-bottom,0px));
+    opacity:1; transition:opacity .5s ease; will-change:opacity }
+  #hello.gone{ opacity:0; pointer-events:none }
+  .hin{ display:flex; flex-direction:column; align-items:center;
+    gap:clamp(10px,2.6dvh,20px); text-align:center; max-width:420px }
+  .pic{ flex:0 0 auto; position:relative; display:flex }
+  /* שתי התמונות שהני שלחה מגיעות על רקע לבן, ולכן על מסך כהה הן
+     יושבות בתוך כרטיס לבן מכוון, כמו תמונה במסגרת, ולא כמלבן תקוע. */
+  .pic img{ display:block; border-radius:20px; background:#fff;
+    padding:9px; box-shadow:0 10px 26px rgba(0,0,0,.45),
+      0 0 0 1px rgba(255,255,255,.4) }
+  .hin h2{ margin:0; font-weight:900; line-height:1.2;
+    font-size:clamp(20px,5.4dvh,32px) }
+
+  /* סימן התווים: שלושה תווים מקושרים בקורה, כל ראש בצבע הצליל שלו.
+     הוא מרחף בתזוזה ובשקיפות בלבד, שתיהן על שכבת הקומפוזיטור. */
+  .mark{ width:clamp(110px,24dvh,168px); animation:bob 3.2s ease-in-out infinite;
+    will-change:transform }
+  .mark svg{ width:100%; height:auto; display:block }
+  @keyframes bob{ 0%,100%{transform:translate3d(0,0,0)}
+    50%{transform:translate3d(0,-7px,0)} }
+
+  #goStart{ position:relative; border:none; font:inherit; cursor:pointer;
+    font-weight:900; color:#06312C;
+    background:linear-gradient(180deg,#5FE3CE,#17A79B);
+    border-radius:999px;
+    padding:clamp(11px,2.6dvh,16px) clamp(30px,6dvh,46px);
+    font-size:clamp(17px,4.2dvh,24px);
+    box-shadow:0 0 22px 6px rgba(47,195,172,.5), 0 5px 0 rgba(0,0,0,.3);
+    transition:transform .12s ease }
+  #goStart:active{ transform:translateY(3px) }
+  @media (prefers-reduced-motion:reduce){ .mark{ animation:none } }
   .led.ch{ background:radial-gradient(circle at 50% 32%,#ffffff,#EDE6F4 78%) }
   .led.ch::after{ background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 42%) }
 </style>
@@ -151,7 +191,7 @@
       <span class="nm">מי מסתתר כאן</span>
       <span class="arw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7"/></svg></span>
     </a>
-    <a class="row join" href="taste/">
+    <a class="row join" href="https://lp.smoove.io/iwi1" target="_blank" rel="noopener">
       <span class="halo"></span>
       <span class="led ch g-join one1"><img src="faces/sol-v2.png" alt=""></span>
       <span class="nm">מצטרפים למשפחה של סול</span>
@@ -159,6 +199,16 @@
     </a>
   </div>
 </div>
+
+<div id="hello">
+  <div class="hin">
+    <div class="pic"><img src="art/family.jpg" width="430" height="536" alt="" style="width:clamp(118px,24dvh,172px);height:auto"></div>
+    <h2>איזה כיף שאתם פה</h2>
+    <div class="mark"><svg viewBox="0 0 120 62" aria-hidden="true"><path d="M27 8 L101 1 L101 10 L27 17 Z" fill="#5FE3CE"/><rect x="25.7" y="8.0" width="3.4" height="38.0" fill="#5FE3CE"/><ellipse cx="20" cy="46" rx="9.6" ry="7.1" fill="#FF4D4D" stroke="rgba(0,0,0,.25)" stroke-width="1.2" transform="rotate(-20 20 46)"/><rect x="61.7" y="4.6" width="3.4" height="36.4" fill="#5FE3CE"/><ellipse cx="56" cy="41" rx="9.6" ry="7.1" fill="#FFC44D" stroke="rgba(0,0,0,.25)" stroke-width="1.2" transform="rotate(-20 56 41)"/><rect x="97.7" y="1.2" width="3.4" height="34.8" fill="#5FE3CE"/><ellipse cx="92" cy="36" rx="9.6" ry="7.1" fill="#3B6BB2" stroke="rgba(0,0,0,.25)" stroke-width="1.2" transform="rotate(-20 92 36)"/></svg></div>
+    <button type="button" id="goStart">בואו נתחיל</button>
+  </div>
+</div>
+
 
 <div id="vid">
   <div id="vidBar"><button class="btn" type="button" id="vidBack">חזרה</button>
@@ -185,6 +235,64 @@
   document.getElementById("vidBack").addEventListener("click", function(){
     box.classList.remove("on");
     fr.src = "about:blank";
+  });
+  /* ---------- המנגינה של הפתיחה ----------
+     מרימבה, 100 פעמות לדקה, מעבר אחד של 16 שמיניות. בלי לופ.
+     הני בחרה אותה מתוך שלוש ב-20.12, ואמרה לא להשמיע בלופ. */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null, master = null;
+  function ctx(){
+    if (!ac){
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0.9;
+      var lp = ac.createBiquadFilter(); lp.type = "lowpass";
+      lp.frequency.value = 3600; lp.Q.value = 0.7;
+      master.connect(lp); lp.connect(ac.destination);
+    }
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  var N = { do0:130.81, sol0:196.00, do1:261.63, re:293.66, mi:329.63,
+            fa:349.23, sol:392.00 };
+  function tone(c, t, f, dur, g, type, atk){
+    var o = c.createOscillator(), gg = c.createGain();
+    o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+    gg.gain.setValueAtTime(0.0001, t);
+    gg.gain.exponentialRampToValueAtTime(g, t + (atk || 0.012));
+    gg.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gg); gg.connect(master);
+    o.start(t); o.stop(t + dur + 0.04);
+  }
+  function shake(c, t, g){
+    var n = Math.floor(c.sampleRate * 0.045);
+    var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    var s = c.createBufferSource(); s.buffer = buf;
+    var bp = c.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = 2600; bp.Q.value = 0.9;
+    var gg = c.createGain(); gg.gain.value = g;
+    s.connect(bp); bp.connect(gg); gg.connect(master);
+    s.start(t); s.stop(t + 0.05);
+  }
+  function marimbaOnce(){
+    var c = ctx(), t0 = c.currentTime + 0.08, dur = 60 / 100 / 2;
+    var seq = [N.do1,0,N.mi,0, N.sol,0,N.mi,N.re,
+               N.fa,0,N.mi,0, N.do1,0,N.sol0,0];
+    for (var i = 0; i < 16; i++){
+      var t = t0 + i * dur;
+      if (seq[i]){
+        tone(c, t, seq[i], 0.55, 0.07, "triangle", 0.02);
+        tone(c, t, seq[i] * 2, 0.2, 0.014, "sine", 0.022);
+      }
+      if (i % 4 === 0) tone(c, t, N.do0, 0.5, 0.055, "sine", 0.025);
+      if (i % 4 === 1 || i % 4 === 3) shake(c, t, 0.011);
+    }
+  }
+  var hello = document.getElementById("hello");
+  document.getElementById("goStart").addEventListener("click", function(){
+    marimbaOnce();
+    hello.classList.add("gone");
+    setTimeout(function(){ hello.style.display = "none"; }, 520);
   });
 })();
 </script>
